@@ -1,6 +1,6 @@
 # Balance
 
-Every number here comes from computer players going through whole expeditions with random parties. They are not people. In total they played about 2,670 expeditions and 22,700 fights while the rules were being changed. Raw tables are in `results/`.
+Every number here comes from computer players going through whole expeditions with random parties. They are not people. In total they played about 2,830 expeditions and 24,500 fights while the rules were being changed. Raw tables are in `results/`.
 
 There are four computer players. **Careless** mostly ignores what creatures are about to do. **Middling** reads the warnings but judges loosely. **Careful** reads them closely. **Planner** imagines several whole turns and keeps the best.
 
@@ -8,20 +8,20 @@ There are four computer players. **Careless** mostly ignores what creatures are 
 
 | Depth | Player | Runs finished | Runs played | Margin |
 |---|---|---|---|---|
-| Gentle | Careless | 88.8% | 107 | 6 points |
-| Standard | Middling | 89.1% | 46 | 9 points |
+| Gentle | Careless | 95.6% | 91 | 4 points |
+| Standard | Middling | 90.9% | 66 | 7 points |
 | Standard | Planner | 93.1% | 72 | 6 points |
 
-Measured on slightly older rules and not repeated: careless players finished 3.2% of Standard runs (62 played), and planners 81.0% of Deep runs (21 played).
+Measured on slightly older rules and not repeated: the planner row above, careless players finished 3.2% of Standard runs (62 played), and planners 81.0% of Deep runs (21 played).
 
 Health lost per fight, area by area:
 
 | | Cellars | Works | Granary | Last fight |
 |---|---|---|---|---|
-| Gentle, careless | 16% | 25% | 15% | 40% |
-| Standard, middling | 9% | 12% | 25% | 20% |
+| Gentle, careless | 16% | 24% | 14% | 37% |
+| Standard, middling | 9% | 11% | 20% | 19% |
 
-**Gentle's last fight** used to cost careless players 55% of their health and beat them 9.4% of the time. The wheel hit just as hard on Gentle as anywhere else, and nothing told the last fight to ease off. On Gentle the wheel now hits for 2 instead of 3, the last helper stays away and the Miller has a little less health. It now costs 40%, about the same as the furnace boss (41%), and is lost 4% of the time. It still knocks down as many delvers as any other boss.
+**Gentle's last fight** used to cost careless players 55% of their health and beat them 9.4% of the time. The wheel hit just as hard on Gentle as anywhere else, and nothing told the last fight to ease off. On Gentle the wheel now hits for 2 instead of 3, the last helper stays away and the Miller has a little less health. It now costs 37%, close to the furnace boss (40%), and is lost 1.1% of the time. An AI tester who played it on screen won in 7 rounds and said it felt like a finale.
 
 ## Targets
 
@@ -30,7 +30,7 @@ Health lost per fight, area by area:
 | No fight or run that never ends | Met: none in any batch |
 | No impossible room | Met: every board was won by the middling player |
 | Difficulty climbs without a sudden wall | Met on Standard. The hardest rooms left are the optional hard ones |
-| No useless delver | Met: the middling player finished 84% to 100% of Standard runs with each of the eight |
+| No useless delver | Met: the middling player finished 85% to 97% of Standard runs with each of the eight |
 | No party that always wins | Not proven: some pairs won every run they were in, but with too few runs to tell |
 | Careless about 10%, middling about 50%, planner about 90% on Standard | Not met for middling, which is far higher than planned, because pushing it lower made the granary a wall again. The planner is there. Careless is lower; Gentle is the depth for that |
 
@@ -41,7 +41,7 @@ Health lost per fight, area by area:
 3. **The wall in the granary was the tester's mistake.** The computer player would not finish off a Husk, because it breaks into two weevils. It walked in circles until the mill woke and killed the party. The Hint button used the same thinking. With that fixed, the same rooms cost 4% to 14% of a party's health. Earlier tables (`1-` to `3-`) contain this mistake and make the granary look far worse than it was.
 4. **Then the game was too easy**, with 93% of middling runs finished. Making creatures hit harder hurt careless players and barely touched thoughtful ones. More creatures arriving during a fight did the opposite, so that is how the later areas climb. The first attempt overshot and made a real spike (34% of health lost in the granary); it was taken back down.
 
-5. **Outside testers found what the simulator could not.** Three AI players (Claude Sonnet) used only the screen, a mouse and a keyboard. They found that the mill waking was missing from the health shown, that a boss took 4 from a pit when its card said 5, that shells blocked falls when the card said they did not, that oil and cut-down walls looked like pits, and that chasing one last creature round a room is a chore. All are fixed. A creature left alone now runs off after two rounds.
+5. **Outside testers found what the simulator could not.** Four AI players (Claude Sonnet), each taking a different stretch of the game, used only the screen, a mouse and a keyboard. None played a whole run in one go. They found that the mill waking was missing from the health shown, that a boss took 4 from a pit when its card said 5, that shells blocked falls when the card said they did not, that oil and cut-down walls looked like pits, and that chasing one last creature round a room is a chore. All are fixed. A creature left alone now runs off after two rounds. After the forecast was fixed, about 59 predictions out of 59 came true for the last two testers.
 
 ## How long a run takes
 
