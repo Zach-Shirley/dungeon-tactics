@@ -5,7 +5,7 @@ export const LEVEL_AT = [2, 5, 8, 11];                 // fights won before each
 export const DEPTHS = [
   { id: 0, name: 'Gentle', text: 'Creatures are weaker, fewer and never grow stronger. Camps mend everything.', foeHp: -1, foePow: -1, bossHp: -0.25, camp: 1, flat: true },
   { id: 1, name: 'Standard', text: 'The mill as it is.', foeHp: 0, foePow: 0, bossHp: 0, camp: 0.5 },
-  { id: 2, name: 'Deep', text: 'Creatures have 1 more health, bosses a third more. Camps mend less.', foeHp: 1, foePow: 0, bossHp: 0.35, camp: 0.4 },
+  { id: 2, name: 'Deep', text: 'Creatures have 1 more health and hit 1 harder, bosses have a third more. Camps mend less.', foeHp: 1, foePow: 1, bossHp: 0.35, camp: 0.4 },
 ];
 function roll(t, n) { t.rs = (t.rs + 0x6d2b79f5) | 0; let x = Math.imul(t.rs ^ (t.rs >>> 15), 1 | t.rs); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return Math.floor(((x ^ (x >>> 14)) >>> 0) / 4294967296 * n); }
 const pull = (t, L) => L.splice(roll(t, L.length), 1)[0], shuffle = (t, L) => { const a = L.slice(), o = []; while (a.length) o.push(pull(t, a)); return o; };
@@ -39,7 +39,7 @@ export function enter(t, i) {
 }
 function stock(t, n) { const have = new Set([...t.bag, ...t.party.flatMap(d => d.gear)]); return shuffle(t, Object.keys(GEAR).filter(g => !have.has(g))).slice(0, n); }
 // Creatures toughen with depth: extra health, extra damage and late arrivals by area
-export const GROW = { hp: [0, 1, 2, 2], pow: [0, 0, 1, 1], boss: [0, 0.1, 0.2, 0.5], late: [1, 3, 2, 0] };
+export const GROW = { hp: [0, 1, 2, 2], pow: [0, 0, 1, 1], boss: [0, 0.1, 0.2, 0.5], late: [2, 3, 3, 0] };
 const LATE = [['cellar_rat', 'spitter', 'ramhog', 'cable_eel'], ['clinker', 'bellows', 'riveter', 'slag_crawler'], ['weevil', 'grain_crow', 'husk', 'snarer']];
 const HARD = [['drudge', 'spitter', 'ramhog', 'siltback'], ['furnace_hulk', 'riveter', 'slag_crawler', 'bellows'], ['root_ox', 'thornback', 'grain_crow', 'snarer']];
 export function fightSetup(t) {
