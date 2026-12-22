@@ -13,7 +13,7 @@ const pull = (t, L) => L.splice(roll(t, L.length), 1)[0], shuffle = (t, L) => { 
 export function newTrip(seed, party, depth = 1, before = {}) {
   const t = { v: 1, seed, rs: seed | 0, depth, area: 0, map: [], here: null, row: -1, scrap: 6, wins: 0, fights: 0, falls: 0, flags: {}, log: [], over: null, bag: [], salve: 1, points: 0, seenEvents: [], shop: null, stage: null,
     party: party.map(k => ({ k, hp: CLASSES[k].hp, learned: [], gear: [], wound: 0 })) };
-  t.decks = [0, 1, 2].map(a => shuffle(t, Object.values(LAYOUTS).filter(L => L.area === a && !L.boss).flatMap(L => L.sets.map((_, i) => [L.id, i])))); const met = before.rooms || [], age = d => met.indexOf(d.join('/')); t.old = before.events || []; for (const d of t.decks) d.sort((a, b) => age(a) - age(b)); chart(t); return t;
+  t.decks = [0, 1, 2].map(a => shuffle(t, Object.values(LAYOUTS).filter(L => L.area === a && !L.boss).flatMap(L => L.sets.map((_, i) => [L.id, i])))); const met = before.rooms || [], age = d => met.indexOf(d.join('/')); t.old = before.events || []; t.met = met; for (const d of t.decks) d.sort((a, b) => age(a) - age(b)); chart(t); return t;
 }
 // Six rows of rooms for an area. Two or three rooms a row, joined so that lines never cross.
 function chart(t) {
@@ -36,10 +36,12 @@ export const GOALS = {
 export function enter(t, i) {
   if (t.stage || !options(t).includes(i)) return false; t.row++; t.here = i; const n = room(t); n.been = true;
   if (n.kind === 'event') { const L = Object.keys(EVENTS).filter(k => !t.seenEvents.includes(k) && (EVENTS[k].area === undefined || EVENTS[k].area === t.area) && (!EVENTS[k].if || EVENTS[k].if(t))); const due = L.filter(k => EVENTS[k].if), old = t.old || [], fresh = L.filter(k => !old.includes(k)), k = due[0] || (fresh.length ? fresh[roll(t, fresh.length)] : L.sort((a, b) => old.indexOf(a) - old.indexOf(b))[0]); t.seenEvents.push(k); t.stage = { kind: 'event', id: k }; }
-  else if (n.kind === 'trader') { t.stage = { kind: 'trader', stock: stock(t, 4), used: false }; } else if (n.kind === 'camp') t.stage = { kind: 'camp', left: 2 }; else { if (t.flags.ambush) { n.ambush = true; delete t.flags.ambush; } const L = LAYOUTS[n.fight[0]], G = Object.keys(GOALS).filter(g => (g !== 'shove' || L.g.join('').includes(' ')) && (g !== 'keep' || /[ck]/.test(L.g.join('')))); t.stage = { kind: 'fight', goal: n.kind === 'boss' ? 'whole' : G[roll(t, G.length)] }; if (n.kind !== 'boss') (t.rooms ||= []).push(n.fight.join('/')); } return true;
+  else if (n.kind === 'trader') { t.stage = { kind: 'trader', stock: stock(t, 4), used: false }; } else if (n.kind === 'camp') t.stage = { kind: 'camp', left: 2 }; else { if (t.flags.ambush) { n.ambush = true; delete t.flags.ambush; } if (n.kind !== 'boss') freshRoom(t, n); const L = LAYOUTS[n.fight[0]], G = Object.keys(GOALS).filter(g => (g !== 'shove' || L.g.join('').includes(' ')) && (g !== 'keep' || /[ck]/.test(L.g.join('')))); t.stage = { kind: 'fight', goal: n.kind === 'boss' ? 'whole' : G[roll(t, G.length)] }; if (n.kind !== 'boss') (t.rooms ||= []).push(n.fight.join('/')); } return true;
 }
 // Adds a run to what has been met, keeping the latest last
 export function remember(before, t) { const add = (L = [], N) => [...L.filter(k => !N.includes(k)), ...N]; return { events: add(before.events, t.seenEvents), rooms: add(before.rooms, t.rooms || []) }; }
+// The map does not show which room is behind a door, so the least familiar one waits there: a new board this run, then the fight met longest ago
+function freshRoom(t, n) { const now = (t.rooms || []).map(q => q.split('/')[0]), met = t.met || [], cost = d => (now.includes(d[0]) ? 1e4 : 0) + 1 + met.indexOf(d.join('/')); let best = n.fight; for (const d of t.decks[t.area] || []) if (cost(d) < cost(best)) best = d; n.fight = best; }
 function stock(t, n) { const have = new Set([...t.bag, ...t.party.flatMap(d => d.gear)]); return shuffle(t, Object.keys(GEAR).filter(g => !have.has(g))).slice(0, n); }
 // Creatures toughen with depth: extra health, extra damage and late arrivals by area
 export const GROW = { hp: [0, 1, 2, 2], pow: [0, 0, 1, 1], boss: [0, 0.1, 0.2, 0.5], late: [2, 3, 3, 0] };
