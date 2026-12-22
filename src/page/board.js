@@ -66,7 +66,7 @@ function hidden(u) { const x = Math.round(u.x), y = Math.round(u.y), z = zAt(x, 
 const tint = (a, b, col, fill, k = 0.93) => { dia(a, b, k); if (fill) { cx.fillStyle = col + fill; cx.fill(); } cx.strokeStyle = col; cx.lineWidth = 2.4; cx.stroke(); };
 export function draw() {
   const B = V.B; cx.setTransform(dpr, 0, 0, dpr, 0, 0); const P = PAL[V.area] || PAL[0]; cx.fillStyle = P.back; cx.fillRect(0, 0, W, H);
-  backdrop(cx, V.area, W, H); gearsIn(cx, V.area, W, H, V.t, P, gears);
+  backdrop(cx, V.area, W, H); gearsIn(cx, V.area, W, H, V.t, P, gears, !!B);
   if (!glow || glow.area !== V.area) { const q = P.lamp.join(','); glow = document.createElement('canvas'); glow.area = V.area; glow.width = glow.height = 256; const c = glow.getContext('2d'), g = c.createRadialGradient(128, 128, 4, 128, 128, 128); g.addColorStop(0, `rgba(${q},.42)`); g.addColorStop(0.5, `rgba(${q},.12)`); g.addColorStop(1, `rgba(${q},0)`); c.fillStyle = g; c.fillRect(0, 0, 256, 256); }
   const R = Math.max(W, H) * 0.62; cx.drawImage(glow, W / 2 - R, H * 0.5 - R, R * 2, R * 2); air(cx, V.area, W, H, V.t); if (!B) { if (V.scene) scene(P); return; }
   cx.save(); cx.translate(ox + (Math.random() - 0.5) * V.shake, oy + (Math.random() - 0.5) * V.shake); cx.scale(S, S);

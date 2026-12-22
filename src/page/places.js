@@ -32,8 +32,8 @@ function still(c, a, W, H, P) {
   }
 }
 // Moving things: the great wheel, gears, and drips, embers, chaff or flour in the air
-export function gearsIn(cx, a, W, H, t, P, gears) {
-  if (a === 3) { const R = Math.min(W, H) * 0.62; cx.save(); cx.translate(W / 2, H * 0.46); cx.rotate(t * 0.06); cx.strokeStyle = '#4c2231'; cx.lineWidth = R * 0.09; cx.beginPath(); cx.arc(0, 0, R, 0, 7); cx.stroke(); cx.lineWidth = R * 0.03; cx.beginPath(); cx.arc(0, 0, R * 0.78, 0, 7); cx.stroke(); cx.fillStyle = '#4c2231'; for (let i = 0; i < 12; i++) { cx.rotate(Math.PI / 6); cx.fillRect(-R * 0.025, 0, R * 0.05, R); cx.fillRect(-R * 0.1, R * 0.98, R * 0.2, R * 0.12); } cx.restore(); }
+export function gearsIn(cx, a, W, H, t, P, gears, wheel) {
+  if (a === 3 && wheel) { const R = Math.min(W, H) * 0.62; cx.save(); cx.translate(W / 2, H * 0.46); cx.rotate(t * 0.06); cx.strokeStyle = '#4c2231'; cx.lineWidth = R * 0.09; cx.beginPath(); cx.arc(0, 0, R, 0, 7); cx.stroke(); cx.lineWidth = R * 0.03; cx.beginPath(); cx.arc(0, 0, R * 0.78, 0, 7); cx.stroke(); cx.fillStyle = '#4c2231'; for (let i = 0; i < 12; i++) { cx.rotate(Math.PI / 6); cx.fillRect(-R * 0.025, 0, R * 0.05, R); cx.fillRect(-R * 0.1, R * 0.98, R * 0.2, R * 0.12); } cx.restore(); }
   if (a === 1 || a === 3) { cx.fillStyle = P.gear; for (const g of gears.slice(0, a === 1 ? 4 : 3)) { cx.save(); cx.translate(g.x * W, g.y * H * 0.5); cx.rotate(t * g.v); const r0 = g.r * 0.7; cx.beginPath(); for (let i = 0; i < g.n * 4; i++) { const q = i / (g.n * 4) * 6.283, r = i % 4 < 2 ? r0 : r0 * 0.87; cx.lineTo(Math.cos(q) * r, Math.sin(q) * r); } cx.closePath(); cx.moveTo(r0 * 0.62, 0); cx.arc(0, 0, r0 * 0.62, 0, 6.283, true); cx.fill(); for (let i = 0; i < 3; i++) { cx.rotate(1.047); cx.fillRect(-r0 * 0.7, -r0 * 0.06, r0 * 1.4, r0 * 0.12); } cx.restore(); } }
 }
 export function air(cx, a, W, H, t) {
