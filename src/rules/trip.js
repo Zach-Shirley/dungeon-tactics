@@ -45,6 +45,7 @@ const HARD = [['drudge', 'spitter', 'ramhog', 'siltback'], ['furnace_hulk', 'riv
 export function fightSetup(t) {
   const n = room(t), L = LAYOUTS[n.fight[0]], D = DEPTHS[t.depth], foes = L.sets[n.fight[1]].slice(), s = (t.seed ^ (t.area * 977 + t.row * 131 + t.here * 17)) >>> 0;
   if (n.kind !== 'boss' && t.wins > 0) foes.push([LATE[t.area][(s >> 5) % 4], 3]); if (n.kind === 'hard') foes.push([HARD[t.area][s % 4], 2], [HARD[t.area][(s >> 3) % 4], 3]); if (n.ambush) foes.push([HARD[t.area][s % 4], 2]);
+  if (!t.wins) foes.length = 4;   // the first room is a gentle one
   if (t.flags.quiet) foes.pop(); if (n.kind === 'boss' && t.area === 3 && t.flags.millhands) foes.pop();
   const party = upright(t).map(d => { const l = loadout(d); return { k: d.k, skills: l.skills, mods: { ...l.mods, hp: 0 }, hp: Math.min(d.hp, l.max), max: l.max, ref: t.party.indexOf(d) }; });
   const o = { flip: !!n.flip, foeHp: D.foeHp + GROW.hp[t.area], foePow: D.foePow + GROW.pow[t.area], bossHp: D.bossHp + GROW.boss[t.area] + (t.flags.wokeRoot && L.id === 'heartwood' ? 0.2 : 0) - (t.flags.crackedMill && L.id === 'great_wheel' ? 0.15 : 0) }; const S = setUp(L, party, foes, s || 1, o); if (t.flags.dark) S.limit -= 3; return S;

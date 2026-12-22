@@ -24,7 +24,7 @@ export function refresh() {
   for (const b of ui.querySelectorAll('.mem')) { const u = byId(B, +b.dataset.u), v = V.u.get(u.id), hp = Math.max(0, busy() ? v?.hp ?? u.hp : u.hp), af = V.forecast?.get(u.id) ?? hp; b.classList.toggle('on', u.id === F.sel); b.classList.toggle('done', u.hp <= 0 || (u.acted && u.moved)); b.querySelector('i').style.width = 100 * Math.min(hp, af) / u.max + '%'; b.querySelector('u').style.width = 100 * Math.max(0, hp - af) / u.max + '%'; setText(b.querySelector('small'), hp <= 0 ? 'Down' : `${hp}/${u.max} ` + (!mine ? '' : u.c.frozen ? 'frozen' : u.moved && u.acted ? 'done' : u.moved ? 'can act' : u.acted ? 'can move' : 'ready')); }
   const w = B.waves.length ? `, ${B.waves.length} more coming` : ''; setText(ui.querySelector('.top .t'), `${innerWidth < 760 ? 'Round' : F.title + ' · round'} ${B.round}${B.round > B.limit ? ' (the mill is awake)' : B.round > B.limit - 3 ? ` (the mill wakes after ${B.limit})` : ''}${w}`);
   ui.querySelector('[data-a=undo]').disabled = !mine || !F.undo.length; ui.querySelector('[data-a=end]').disabled = !mine; ui.querySelector('[data-a=hint]').disabled = !mine;
-  const left = living(B, 0).filter(u => canAct(u)).length; ui.querySelector('[data-a=end]').classList.toggle('calm', left > 0); bar(mine); aim(); info();
+  const left = living(B, 0).filter(u => canAct(u)).length; ui.querySelector('[data-a=end]').classList.toggle('calm', left > 0); setText(ui.querySelector('[data-a=end]'), mine && left ? `End turn (${left} can act)` : 'End turn'); bar(mine); aim(); info();
 }
 function bar(mine) {
   const u = byId(F.B, F.sel), el = ui.querySelector('.bar'); if (!u) return;
