@@ -1,7 +1,7 @@
 // The expedition: route, party, gear, events, camps and endings. Plain data in, plain data out, so it can be saved at any step.
 import { CLASSES, FOES, GEAR, TREE, KIND, loadout } from './data.js'; import { LAYOUTS, setUp } from './maps.js'; import { living } from './battle.js'; import { EVENTS } from './events.js';
 export const AREAS = ['Drowned Cellars', 'Cinder Works', 'Root Granary', 'The Great Wheel'];
-export const LEVEL_AT = [2, 5, 8, 11];                 // fights won before each step of learning
+export const LEVEL_AT = [2, 5, 8, 10];                 // fights won before each step of learning
 export const DEPTHS = [
   { id: 0, name: 'Gentle', text: 'Creatures are weaker, fewer and never grow stronger. Camps mend everything.', foeHp: -1, foePow: -1, bossHp: -0.25, camp: 1, flat: true, last: { fewer: 1, grind: 2, hp: -0.1 } },
   { id: 1, name: 'Standard', text: 'The mill as it is.', foeHp: 0, foePow: 0, bossHp: 0, camp: 0.5 },

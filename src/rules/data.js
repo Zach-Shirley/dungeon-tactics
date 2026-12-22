@@ -171,7 +171,7 @@ export const PROPS = {
 export const KIND = { ...CLASSES, ...FOES, ...PROPS };
 export const GROUND = { floor: 0, wall: 1, pit: 2, water: 3, oil: 4, ice: 5, bramble: 6, lava: 7, east: 8, south: 9, west: 10, north: 11 };
 export const GROUND_NAME = ['Stone', 'Wall', 'Pit', 'Water', 'Oil', 'Ice', 'Brambles', 'Molten metal', 'Belt', 'Belt', 'Belt', 'Belt'];
-export const CONDITION = { burning: 'Burning: 1 damage each round.', wet: 'Wet: cold freezes solid, and shock spreads.', frozen: 'Frozen: cannot act. The next hit breaks it free for 1 extra.', marked: 'Marked: the next hit deals 2 more.', stunned: 'Stunned: loses its action.', rooted: 'Rooted: cannot move.', driven: 'Driven: its next attack does 1 more.' };
+export const CONDITION = { burning: 'Burning: 1 damage each round.', wet: 'Wet: cold freezes solid, and shock spreads.', frozen: 'Frozen: cannot act. The next hit breaks it free for 1 extra.', marked: 'Marked: the next hit deals 2 more.', stunned: 'Stunned: loses its action.', rooted: 'Rooted: cannot walk, but can be pushed or pulled.', driven: 'Driven: its next attack does 1 more.' };
 
 // ---------------------------------------------------------------- what a delver can learn
 // Four steps, two choices at each. mods add up; skill adds a new one; swap replaces one with a better one.
