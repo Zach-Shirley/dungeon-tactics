@@ -19,7 +19,7 @@ node tools/serve.mjs      # http://localhost:4179
 node --test "tests/*.test.mjs"
 ```
 
-`tests/browser.mjs` plays in a real browser and needs Playwright. `tools/batch.sh` plays hundreds of whole expeditions with a computer player; what that found and what changed is in [BALANCE.md](BALANCE.md). The rules in `src/rules` never touch the page, so the tests, the simulator, the on-screen previews and the game all run the same code.
+`tests/browser.mjs` plays in a real browser and needs Playwright. `tools/batch.sh` plays whole expeditions with a computer player, and `tools/boards.mjs` tests rooms one at a time. What that found and what changed is in [BALANCE.md](BALANCE.md). The rules in `src/rules` never touch the page, so the tests, the simulator, the on-screen previews and the game all run the same code.
 
 ## Rights
 
