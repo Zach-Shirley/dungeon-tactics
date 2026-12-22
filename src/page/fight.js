@@ -34,7 +34,7 @@ function bar(mine) {
 function aim() {
   const B = F.B, u = byId(B, F.sel); V.sel = F.sel; V.marks = V.preview = null; if (!u || busy() || B.over || B.phase !== 'party') return;
   if (F.skill) { const t = F.first >= 0 ? tossSpots(B, u, F.skill) : targets(B, u, F.skill); V.marks = { tiles: new Set(t), color: '#ffcf6a' }; const h = F.armed >= 0 ? F.armed : V.hover; if (V.marks.tiles.has(h)) preview(u, h); }
-  else if (canMove(u)) V.marks = { tiles: new Set([...reach(B, u)].filter(([i, r]) => !r.pass && i !== at(B, u.x, u.y)).map(([i]) => i)), color: '#7fc8ff' };
+  else if (canMove(u)) V.marks = { tiles: new Set([...reach(B, u)].filter(([i, r]) => !r.pass && i !== at(B, u.x, u.y)).map(([i]) => i)), color: '#7fc8ff', move: true };
 }
 function preview(u, i) {
   const B = F.B, s = SKILLS[F.skill]; if (s.area === 'toss' && F.first < 0) { V.preview = { tiles: [i] }; return; }
