@@ -9,7 +9,7 @@ export const living = (B, side) => B.units.filter(u => u.hp > 0 && u.side === si
 const isWall = (B, i) => B.g[i] === T.wall;
 
 // map: { rows: ["..#~"], heights: ["0012"], party: [[x,y]], } units: [{k,x,y,side,skills?,hp?,max?,mods?}]
-export function createBattle({ w, h, g, z, units, waves = [], seed = 1, limit = 14, grind = 0 }) {
+export function createBattle({ w, h, g, z, units, waves = [], seed = 1, limit = 9, grind = 0 }) {
   const B = { w, h, g: g.slice(), z: z.slice(), fire: new Array(w * h).fill(0), units: [], round: 1, phase: 'party', over: null, seed, nid: 1, ev: null, limit, grind, line: null, sunk: 0, waves: waves.map(q => ({ ...q })) };
   for (const u of units) add(B, u);
   turnWheel(B); for (const u of B.units) if (u.side === 1) plan(B, u, true);
@@ -256,13 +256,19 @@ export function planTiles(B, u, q = u.plan) { if (!q || u.hp <= 0) return []; co
 export const lineTiles = B => { const out = []; if (B.line) for (let k = 0; k < (B.line.row ? B.w : B.h); k++) { const i = B.line.row ? at(B, k, B.line.n) : at(B, B.line.n, k); if (!isWall(B, i) && B.g[i] !== T.pit) out.push(i); } return out; };
 // The Great Wheel shows which row or column it will crush next, following where most delvers stand.
 function turnWheel(B) { if (!B.grind) return; const row = B.round % 2 === 0; let best = -1, bs = -1; for (let n = 0; n < (row ? B.h : B.w); n++) { let v = ((n * 7 + B.round * 5 + B.seed) % 11) * 0.05; for (const u of living(B, 0)) if ((row ? u.y : u.x) === n) v++; if (v > bs) { bs = v; best = n; } } B.line = { row, n: best }; }
-function planTarget(B, u, q = u.plan) { const x = u.x + q.dx, y = u.y + q.dy; return inside(B, x, y) && !isWall(B, at(B, x, y)) ? at(B, x, y) : -1; }
+// Attacks aimed at a person follow that person: the attacker may chase up to CHASE tiles. Attacks aimed at ground stay where they were shown.
+export const CHASE = 2;
+function pursue(B, u, q) {
+  const o = byId(B, q.who); if (!o || o.hp <= 0) return -1; const i = at(B, o.x, o.y); if (targets(B, u, q.skill).includes(i)) return i; if (SKILLS[q.skill].range[1] > 1) return -1;
+  const x0 = u.x, y0 = u.y, mv = u.move; u.move = CHASE; const R = reach(B, u); u.move = mv; let best = -1, bc = 99; for (const [j, r] of R) { if (r.pass || r.cost >= bc || (B.fire[j] > 0 && !u.fireproof)) continue; u.x = j % B.w; u.y = (j / B.w) | 0; if (targets(B, u, q.skill).includes(i)) { bc = r.cost; best = j; } } u.x = x0; u.y = y0; if (best < 0) return -1; walk(B, u, best, R); return u.hp > 0 ? i : -1;
+}
+function planTarget(B, u, q = u.plan) { if (q.who) { const o = byId(B, q.who); return o && o.hp > 0 ? at(B, o.x, o.y) : -1; } const x = u.x + q.dx, y = u.y + q.dy; return inside(B, x, y) && !isWall(B, at(B, x, y)) ? at(B, x, y) : -1; }
 export function endTurn(B) { if (B.over || B.phase !== 'party') return; resolve(B); if (!B.over) renew(B); }
 // Copy of the fight after the enemies have done what they are showing. Used for the damage forecast and by the computer player.
 export function forecast(B) { const F = clone(B); if (!F.over) resolve(F); return F; }
 function resolve(B) {
   B.phase = 'foes'; for (const u of living(B, 0)) { delete u.c.frozen; delete u.c.stunned; delete u.c.rooted; }
-  for (const u of B.units.slice()) { if (u.side !== 1 || u.hp <= 0 || !u.plan) continue; if (u.c.frozen || u.c.stunned) { say(B, { k: 'lost', id: u.id }); continue; } const p = u.plan; for (const q of [p, p.more]) { if (!q || u.hp <= 0) continue; const t = planTarget(B, u, q); if (t >= 0) use(B, u, q.skill, t); check(B); if (B.over) return; } u.plan = null; delete u.c.driven; }
+  for (const u of B.units.slice()) { if (u.side !== 1 || u.hp <= 0 || !u.plan) continue; if (u.c.frozen || u.c.stunned) { say(B, { k: 'lost', id: u.id }); continue; } const p = u.plan; for (const q of [p, p.more]) { if (!q || u.hp <= 0) continue; const t = q.who ? pursue(B, u, q) : planTarget(B, u, q); if (t >= 0) use(B, u, q.skill, t); else if (q.who) say(B, { k: 'miss', id: u.id }); check(B); if (B.over) return; } u.plan = null; delete u.c.driven; }
   // the wheel's teeth, then moving belts
   if (B.line) { say(B, { k: 'grind', tiles: lineTiles(B) }); for (const i of lineTiles(B)) { const o = unitAt(B, i % B.w, (i / B.w) | 0); if (o && !o.boss) harm(B, o, B.grind, 'grind'); } check(B); if (B.over) return; }
   const rode = new Set(); for (const u of B.units.slice()) { const g = B.g[at(B, u.x, u.y)]; if (u.hp > 0 && g >= T.east && !u.fly && !rode.has(u.id)) { rode.add(u.id); const d = DIRS[g - T.east]; if (!unitAt(B, u.x + d[0], u.y + d[1])) shove(B, u, d, u.heavy ? 2 : 1); } } check(B); if (B.over) return;
@@ -294,8 +300,8 @@ function plan(B, u, first) {
     s -= K.mind === 'far' || K.mind === 'support' ? Math.abs(near - 3) * 0.35 : near * 0.45;
     s += ((base * (i + 3)) % 17) * 0.02;
     u.x = x; u.y = y; let top = null, ts = 0;
-    for (const sk of u.skills) { if (u.cd[sk] > 0) continue; for (const t of targets(B, u, sk)) { const v = threat(B, u, sk, t); if (v > ts) { ts = v; top = { skill: sk, dx: t % B.w - x, dy: ((t / B.w) | 0) - y }; } } }
-    if (top && K.twin) { let t2 = 0; for (const sk of u.skills) { if (sk === top.skill || u.cd[sk] > 0) continue; for (const t of targets(B, u, sk)) { const v = threat(B, u, sk, t); if (v > t2) { t2 = v; top.more = { skill: sk, dx: t % B.w - x, dy: ((t / B.w) | 0) - y }; } } } ts += t2; }
+    for (const sk of u.skills) { if (u.cd[sk] > 0) continue; for (const t of targets(B, u, sk)) { const v = threat(B, u, sk, t); if (v > ts) { ts = v; top = mkPlan(B, sk, t, x, y); } } }
+    if (top && K.twin) { let t2 = 0; for (const sk of u.skills) { if (sk === top.skill || u.cd[sk] > 0) continue; for (const t of targets(B, u, sk)) { const v = threat(B, u, sk, t); if (v > t2) { t2 = v; top.more = mkPlan(B, sk, t, x, y); } } } ts += t2; }
     u.x = own; u.y = oy; s += ts * 3; n++;
     if (s > bs) { bs = s; best = { i, plan: top }; }
   }
@@ -305,6 +311,7 @@ function plan(B, u, first) {
 // Biters nip a neighbour as soon as they arrive, on top of the attack they are showing.
 function nip(B, u, n) { let o = null; for (const [a, b] of DIRS) { const q = inside(B, u.x + a, u.y + b) && unitAt(B, u.x + a, u.y + b); if (q && q.side === 0 && Math.abs(B.z[at(B, q.x, q.y)] - B.z[at(B, u.x, u.y)]) <= 1 && (!o || q.hp < o.hp)) o = q; } if (o) { say(B, { k: 'nip', id: u.id, to: o.id }); harm(B, o, n + u.pow, 'hit', u); } }
 function freeNear(B, x, y) { for (let d = 0; d < 4; d++) for (let b = -d; b <= d; b++) for (let a = -d; a <= d; a++) { if (Math.abs(a) + Math.abs(b) !== d || !inside(B, x + a, y + b)) continue; const i = at(B, x + a, y + b); if (B.g[i] !== T.wall && B.g[i] !== T.pit && !unitAt(B, x + a, y + b)) return i; } return -1; }
+const mkPlan = (B, skill, t, x, y) => { const X = t % B.w, Y = (t / B.w) | 0, o = SKILLS[skill].aim === 'enemy' ? unitAt(B, X, Y) : null; return { skill, dx: X - x, dy: Y - y, who: o ? o.id : 0 }; };
 function threat(B, u, sk, t) {
   const f = SKILLS[sk].fx; let v = 0; if (f.spawn) return 2.2 + (((t * 13 + B.round * 7 + u.id) % 9) * 0.05) - (living(B, 1).length > 7 ? 9 : 0);
   for (const j of shape(B, u, sk, t)) { const o = unitAt(B, j % B.w, (j / B.w) | 0); if (!o || o === u) continue; if (f.drive) { if (o.side === u.side && !o.c.driven && !SKILLS[KIND[o.k].skills[0]].fx.drive) v += 1.8; continue; } if (f.heal) { if (o.side === u.side) v += Math.min(f.heal, o.max - o.hp); continue; } if (o.side === 0) v += (f.hit || 0) + (o.hp <= f.hit ? 2 : 0) + (f.push || f.pull ? 0.5 : 0) + (f.give ? 1.2 : 0) + (12 - o.hp) * 0.05; else if (o.side === u.side) v -= (f.hit || 0) * 1.1; }

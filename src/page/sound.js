@@ -33,6 +33,7 @@ const S = {
   cold: () => { for (let i = 0; i < 6; i++) knock(2400 + Math.random() * 1500, 2300, 0.09, 0.05, i * 0.03); puff(4000, 1, 0.3, 0.15, 'highpass', 6000); },
   heal: () => { knock(392, 390, 0.35, 0.12); knock(588, 586, 0.4, 0.09, 0.07); }, bell: () => { for (const [f, v, l] of [[523, 0.16, 0.9], [1100, 0.08, 0.6], [1640, 0.05, 0.4]]) knock(f, f * 0.998, l, v); },
   stone: () => { puff(240, 0.7, 0.35, 0.6, 'lowpass', 90); for (let i = 0; i < 4; i++) knock(130 + Math.random() * 90, 70, 0.06, 0.25, i * 0.05); },
+  grind: () => { puff(160, 0.8, 0.7, 0.8, 'lowpass', 70); for (let i = 0; i < 5; i++) knock(90 + i * 8, 60, 0.1, 0.4, i * 0.09); },
   mill: () => { knock(62, 40, 0.8, 0.9); puff(180, 0.7, 0.8, 0.6, 'lowpass', 60); }, tap: () => knock(300, 210, 0.03, 0.13), round: () => knock(150, 90, 0.12, 0.35), coin: () => { knock(1900, 1880, 0.12, 0.08); knock(2500, 2480, 0.16, 0.06, 0.05); },
 };
 export function play(k, e = {}) { if (!ac || save.mute || save.sound <= 0 || !S[k]) return; const t = ac.currentTime; if (last[k] && t - last[k] < 0.04) return; last[k] = t; S[k](e); }

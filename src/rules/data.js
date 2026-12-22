@@ -37,7 +37,7 @@ export const SKILLS = Object.fromEntries([
   S('second_wind', 'Encore Bell', 'Another delver may move and act again this turn.', [1, 3], 'ally', 'one', { ready: 1 }, { cd: 4, arc: true }),
   // Creatures
   S('gnaw', 'Gnaw', 'Bites a neighbour for 2.', [1, 1], 'enemy', 'one', { hit: 2 }),
-  S('spit', 'Spit', 'Spits along a straight line at the first thing in the way for 3.', [1, 6], 'dir', 'bolt', { hit: 3 }),
+  S('spit', 'Spit', 'Spits at one delver in clear sight for 2.', [1, 5], 'enemy', 'one', { hit: 2 }),
   S('ladle', 'Hammer Swing', 'Hits the tile in front and both sides for 4 and pushes 1.', [1, 1], 'dir', 'sweep', { hit: 4, push: 1 }),
   S('soak', 'Soak', 'Lobs water on a cross and hits for 2.', [2, 4], 'tile', 'cross', { hit: 2, ground: 'water' }, { arc: true, el: 'water' }),
   S('oil_lob', 'Oil Lob', 'Lobs oil on a cross and hits for 2.', [2, 4], 'tile', 'cross', { hit: 2, ground: 'oil' }, { arc: true }),
