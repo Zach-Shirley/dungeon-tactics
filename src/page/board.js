@@ -1,6 +1,6 @@
 // Draws the fight: an isometric board lit by lamplight. Plays back what the rules reported, one event at a time.
 import { GROUND as T, KIND, SKILLS } from '../rules/data.js';
-import { planTiles, lineTiles, unitAt, at } from '../rules/battle.js';
+import { planTiles, lineTiles, unitAt, at, blow } from '../rules/battle.js';
 import { figure } from './figures.js';
 import { PAL, backdrop, gearsIn, air, sides, floor, wallTrim } from './places.js';
 let cv, cx, S = 1, dpr = 1, ox = 0, oy = 0, W = 0, H = 0; const TW = 42, ZH = 21; let TH = 23;
@@ -78,7 +78,7 @@ export function draw() {
   if (!glow || glow.area !== V.area) { const q = P.lamp.join(','); glow = document.createElement('canvas'); glow.area = V.area; glow.width = glow.height = 256; const c = glow.getContext('2d'), g = c.createRadialGradient(128, 128, 4, 128, 128, 128); g.addColorStop(0, `rgba(${q},.42)`); g.addColorStop(0.5, `rgba(${q},.12)`); g.addColorStop(1, `rgba(${q},0)`); c.fillStyle = g; c.fillRect(0, 0, 256, 256); }
   const R = Math.max(W, H) * 0.62; cx.drawImage(glow, W / 2 - R, H * 0.5 - R, R * 2, R * 2); air(cx, V.area, W, H, V.t); if (!B) { if (V.scene) scene(P); return; }
   cx.save(); cx.translate(ox + (Math.random() - 0.5) * V.shake, oy + (Math.random() - 0.5) * V.shake); cx.scale(S, S);
-  const danger = new Map(), M = V.marks, fc = V.forecast; if (!busy()) for (const u of B.units) if (u.side === 1 && u.plan && u.hp > 0 && !u.c.frozen && !u.c.stunned) { for (const pl of [u.plan, u.plan.more]) if (pl) for (const i of planTiles(B, u, pl)) { const f = SKILLS[pl.skill].fx, d = danger.get(i) || { n: 0, heal: false, hot: false }; if (f.heal || f.drive || f.spawn) d.heal = true; else d.n += f.hit || 0; if (u.id === V.focus) d.hot = true; danger.set(i, d); } }
+  const danger = new Map(), M = V.marks, fc = V.forecast; if (!busy()) for (const u of B.units) if (u.side === 1 && u.plan && u.hp > 0 && !u.c.frozen && !u.c.stunned) { for (const pl of [u.plan, u.plan.more]) if (pl) for (const i of planTiles(B, u, pl)) { const f = SKILLS[pl.skill].fx, d = danger.get(i) || { n: 0, heal: false, hot: false }; if (f.heal || f.drive || f.spawn) d.heal = true; else d.n = Math.max(d.n, 0) + (f.hit ? blow(B, u, f, i, unitAt(B, i % B.w, (i / B.w) | 0)) : 0); if (u.id === V.focus) d.hot = true; danger.set(i, d); } }
   if (B.line && !busy()) for (const i of lineTiles(B)) { const d = danger.get(i) || { n: 0 }; d.n += B.grind; d.wheel = true; danger.set(i, d); }
   const wave = new Map(); for (const q of B.waves) wave.set(at(B, q.x, q.y), q.round - B.round);
   const look = V.hover >= 0 ? [...V.u.values()].find(u => !u.dead && at(B, Math.round(u.x), Math.round(u.y)) === V.hover) : null; const list = [...V.u.values()].filter(u => u.dead < 1).sort((a, b) => a.x + a.y - b.x - b.y);

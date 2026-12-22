@@ -1,6 +1,6 @@
 // Runs one fight on screen: selecting, moving, aiming, previews, undo and the end of the turn. The rules decide everything.
 import { SKILLS, KIND, CONDITION, GROUND_NAME, GROUND as T } from '../rules/data.js';
-import { createBattle, clone, reach, targets, tossSpots, shape, doMove, doSkill, endTurn, forecast, living, byId, unitAt, canAct, canMove, at, planTiles } from '../rules/battle.js';
+import { createBattle, clone, reach, targets, tossSpots, shape, doMove, doSkill, endTurn, forecast, living, byId, unitAt, canAct, canMove, at, planTiles, tell } from '../rules/battle.js';
 import { V, load, push, busy, resync, pick, fit } from './board.js';
 import { portrait } from './figures.js'; import { save } from './save.js'; import { play } from './sound.js';
 const $ = s => document.querySelector(s), ui = $('#ui');
@@ -28,7 +28,7 @@ export function refresh() {
 }
 function bar(mine) {
   const u = byId(F.B, F.sel), el = ui.querySelector('.bar'); if (!u) return;
-  if (el.dataset.u !== String(u.id) + u.skills) { el.dataset.u = String(u.id) + u.skills; el.innerHTML = u.skills.map((s, i) => `<button class="sk" data-s="${s}"><b>${SKILLS[s].name}</b><em></em><span>${SKILLS[s].text}</span></button>`).join(''); }
+  if (el.dataset.u !== String(u.id) + u.skills + F.B.round + u.hp + !!u.c.driven) { el.dataset.u = String(u.id) + u.skills + F.B.round + u.hp + !!u.c.driven; el.innerHTML = u.skills.map((s, i) => `<button class="sk" data-s="${s}"><b>${SKILLS[s].name}</b><em></em><span>${tell(F.B, u, s)}</span></button>`).join(''); }
   for (const b of el.children) { const s = b.dataset.s, cd = u.cd[s] || 0; b.disabled = !mine || !canAct(u) || cd > 0; b.classList.toggle('on', F.skill === s); setText(b.querySelector('em'), cd > 0 ? `Ready in ${cd}` : SKILLS[s].cd ? `Then rests ${SKILLS[s].cd}` : 'Every turn'); }
 }
 function aim() {
@@ -45,7 +45,7 @@ function preview(u, i) {
 }
 function info() {
   const el = ui.querySelector('.info'), B = F.B, i = V.hover; if (!el) return; const u = i >= 0 ? unitAt(B, i % B.w, (i / B.w) | 0) : null; V.focus = u?.side === 1 ? u.id : 0; let h = '';
-  if (u && u.id !== F.sel) { const K = KIND[u.k], s = u.plan && SKILLS[u.plan.skill]; h = `<b>${K.name}</b><p class="dim">${u.hp}/${u.max} health${u.guard ? `, blocks ${u.guard}` : ''}${u.side === 1 ? `, moves ${u.move}` : ''}</p>`; if (u.side === 1) h += u.c.frozen || u.c.stunned ? '<p class="ok">Will lose its attack.</p>' : s ? `<p class="warn"><b>${s.name}.</b> ${s.text}</p><p class="dim">Acts ${ord(u)}. ${u.plan.who ? SKILLS[u.plan.skill].range[1] > 1 ? 'Break its line of sight or get out of range.' : 'Chases its target up to 2 tiles. Shove it away, block it or stop it.' : 'Aimed at the ground: step out, or move it and the attack moves too.'}</p>${u.plan.more ? `<p class="warn"><b>${SKILLS[u.plan.more.skill].name}.</b> ${SKILLS[u.plan.more.skill].text}</p>` : ''}` : '<p class="dim">Not attacking this round.</p>'; if (K.note) h += `<p>${K.note}</p>`; if (K.bursts) h += `<p>Bursts for ${K.bursts} around it when broken.</p>`; for (const c in u.c) if (CONDITION[c]) h += `<p>${CONDITION[c]}</p>`; }
+  if (u && u.id !== F.sel) { const K = KIND[u.k], s = u.plan && SKILLS[u.plan.skill]; h = `<b>${K.name}</b><p class="dim">${u.hp}/${u.max} health${u.guard ? `, blocks ${u.guard}` : ''}${u.side === 1 ? `, moves ${u.move}` : ''}</p>`; if (u.side === 1) h += u.c.frozen || u.c.stunned ? '<p class="ok">Will lose its attack.</p>' : s ? `<p class="warn"><b>${s.name}.</b> ${tell(B, u, u.plan.skill)}</p><p class="dim">Acts ${ord(u)}. ${u.plan.who ? SKILLS[u.plan.skill].range[1] > 1 ? 'Break its line of sight or get out of range.' : 'Chases its target up to 2 tiles. Shove it away, block it or stop it.' : 'Aimed at the ground: step out, or move it and the attack moves too.'}</p>${u.plan.more ? `<p class="warn"><b>${SKILLS[u.plan.more.skill].name}.</b> ${tell(B, u, u.plan.more.skill)}</p>` : ''}` : '<p class="dim">Not attacking this round.</p>'; if (K.note) h += `<p>${K.note}</p>`; if (K.bursts) h += `<p>Bursts for ${K.bursts} around it when broken.</p>`; for (const c in u.c) if (CONDITION[c]) h += `<p>${CONDITION[c]}</p>`; }
   else if (i >= 0) { const g = B.g[i], N = { [T.water]: 'Slow to cross. Carries shocks, freezes to ice.', [T.oil]: 'The whole pool catches fire at once.', [T.ice]: 'Anything shoved here keeps sliding.', [T.pit]: 'Shove a creature in and it is gone. A delver takes 4 and climbs out.', [T.bramble]: 'Slow, and 1 damage to stop in. Burns away.', [T.lava]: '3 damage and burning.' }; if (g || B.fire[i] || B.z[i]) h = `<b>${B.fire[i] ? 'Fire' : GROUND_NAME[g]}</b><p class="dim">${g === T.pit ? '' : `Height ${B.z[i]}. `}${B.fire[i] ? `Burns for ${B.fire[i]} more.` : N[g] || 'Hits aimed downhill do 1 more.'}</p>`; }
   if (!h && F.hint) h = `<p>${F.hint}</p>`; if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } el.hidden = !h;
 }

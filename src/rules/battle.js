@@ -191,6 +191,10 @@ export function shape(B, u, id, i) {
 
 // ---------------------------------------------------------------- doing
 const RISE = ['burning', 'wet', 'frozen', 'rooted', 'marked'];
+// What a hit on tile j comes to. The rules, the numbers on the board and the descriptions all use this.
+export function blow(B, u, f, j, o = null, z0 = B.z[at(B, u.x, u.y)]) { const n = f.hit + power(B, u, o) + (u.mods.high && z0 > B.z[j] ? 1 : 0), dz = z0 - B.z[j]; return f.high ? n + (dz > 0 ? f.high : 0) : Math.max(1, n + (dz > 0 ? 1 : dz < 0 ? -1 : 0)); }
+// A skill's description with this one's real damage on level ground
+export function tell(B, u, id) { const s = SKILLS[id], f = s.fx; if (!f.hit) return s.text; const n = Math.max(f.high ? 0 : 1, f.hit + power(B, u, null)); return n === f.hit ? s.text : s.text.replace(new RegExp(`\\b${f.hit}(?= damage)|(?<=\\bfor )${f.hit}\\b|(?<=\\btake )${f.hit}\\b`), n); }
 function power(B, u, o) { const m = u.mods; let n = u.pow + (u.c.driven ? 1 : 0); if (m.low && u.hp * 2 <= u.max) n += m.low; if (m.full && u.hp >= u.max) n += m.full; if (m.vs && o) for (const c of RISE) if (m.vs === c && (o.c[c] || (c === 'wet' && B.g[at(B, o.x, o.y)] === T.water))) { n++; break; } return n; }
 export function use(B, u, id, i, i2 = -1) {
   const s = SKILLS[id], f = s.fx, tiles = shape(B, u, id, i), x = i % B.w, y = (i / B.w) | 0, d0 = dirTo(u.x, u.y, x, y), z0 = B.z[at(B, u.x, u.y)];
@@ -210,7 +214,7 @@ export function use(B, u, id, i, i2 = -1) {
     if (f.ground && f.ground !== 'fire') setGround(B, j, f.ground);
     if (o && !struck.has(o.id) && !(s.side === 'ally' && o.side !== u.side) && !(s.side === 'foe' && o.side === u.side)) {
       struck.add(o.id);
-      if (f.hit) { let n = f.hit + power(B, u, o) + (f.high && z0 > B.z[j] ? f.high : 0) + (u.mods.high && z0 > B.z[j] ? 1 : 0); if (!f.high) { const dz = z0 - B.z[j]; n = Math.max(1, n + (dz > 0 ? 1 : dz < 0 ? -1 : 0)); } if (s.el === 'shock') shock(B, u, j, n, struck); else harm(B, o, n, 'hit', u); }
+      if (f.hit) { const n = blow(B, u, f, j, o, z0); if (s.el === 'shock') shock(B, u, j, n, struck); else harm(B, o, n, 'hit', u); }
       if (s.el === 'cold' && o.hp > 0) { if (o.c.wet || B.g[j] === T.water) { delete o.c.wet; give(B, o, 'frozen', 1); } }
       if (f.stunWet && o.hp > 0 && (o.c.wet || B.g[j] === T.water)) give(B, o, 'stunned', 1);
       if (f.give && o.hp > 0) give(B, o, f.give[0], f.give[1]);

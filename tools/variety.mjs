@@ -1,0 +1,10 @@
+// How much of a run is new after several runs. Plays only the way between fights: every fight is counted as won.
+// Usage: node tools/variety.mjs <players> <runs each>
+import * as X from '../src/rules/trip.js'; import { EVENTS } from '../src/rules/events.js'; import { between, visit, pickRoom } from '../src/rules/planner.js'; import { makeRng } from '../src/rules/rng.js'; import { CLASSES } from '../src/rules/data.js';
+const [players = 300, runs = 5] = process.argv.slice(2).map(Number), rows = Array.from({ length: runs }, () => ({ ev: 0, old: 0, rooms: 0, oldRooms: 0 })), count = {}; let offered = 0;
+for (let p = 0; p < players; p++) { const seen = new Set(), been = new Set(); let memory = {};
+  for (let k = 0; k < runs; k++) { const r = makeRng(p * 100 + k + 1), party = Object.keys(CLASSES); while (party.length > 4) party.splice(r.int(party.length), 1); const t = X.newTrip(p * 7919 + k * 104729 + 3, party, 1, memory); let g = 0;
+    while (!t.over && g++ < 90) { between(t, r, 1); if (t.stage?.kind === 'ending') { X.finish(t, 'stop'); break; } if (t.stage) { visit(t, r, 1); continue; } X.enter(t, pickRoom(t, r, 1)); if (t.stage.kind === 'fight') { const id = X.room(t).fight.join('/'), B = { over: 'won', round: 4, sunk: 0, units: t.party.map((d, i) => ({ side: 0, ref: i, hp: Math.max(1, d.hp - 2) })) }; if (X.room(t).kind !== 'boss') { rows[k].rooms++; if (been.has(id)) rows[k].oldRooms++; been.add(id); } X.fightDone(t, B); } }
+    for (const e of t.seenEvents) { rows[k].ev++; count[e] = (count[e] || 0) + 1; if (seen.has(e)) rows[k].old++; } for (const e of t.seenEvents) seen.add(e); if (!process.env.FORGET) memory = X.remember(memory, t); } }
+rows.forEach((q, k) => console.log(`run ${k + 1}: ${(q.ev / players).toFixed(1)} events, ${(100 * q.old / q.ev).toFixed(0)}% met before; ${(q.rooms / players).toFixed(1)} fights, ${(100 * q.oldRooms / q.rooms).toFixed(0)}% met before`));
+console.log(`${Object.keys(EVENTS).length} events; never seen: ${Object.keys(EVENTS).filter(e => !count[e]).join(', ') || 'none'}`);

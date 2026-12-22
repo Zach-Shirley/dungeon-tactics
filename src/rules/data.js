@@ -16,7 +16,7 @@ export const SKILLS = Object.fromEntries([
   S('oil_flask', 'Oil Flask', 'Cover a cross of ground in oil. Oily ground burns fast.', [1, 4], 'tile', 'cross', { ground: 'oil' }, { cd: 1, arc: true }),
   S('flare', 'Flare', 'Fire bolt for 2. Sets the target tile alight.', [2, 5], 'any', 'one', { hit: 2, ground: 'fire' }, { cd: 1, el: 'fire' }),
   // Rainmaker
-  S('sluice', 'Sluice', 'A jet along a line of 3: push everything 1 and leave water.', [1, 1], 'dir', 'line:3', { hit: 1, push: 1, ground: 'water' }, { el: 'water' }),
+  S('sluice', 'Sluice', 'A jet along a line of 3: hit for 1, push 1 and leave water.', [1, 1], 'dir', 'line:3', { hit: 1, push: 1, ground: 'water' }, { el: 'water' }),
   S('cold_breath', 'Cold Breath', 'Freeze a cone. Hit for 2; wet targets and those in water freeze solid.', [1, 1], 'dir', 'cone', { hit: 2 }, { cd: 2, el: 'cold' }),
   S('cloudburst', 'Cloudburst', 'Flood a wide patch and put out fires.', [1, 4], 'tile', 'burst', { ground: 'water' }, { cd: 2, arc: true, el: 'water' }),
   // Sparksmith
@@ -90,7 +90,7 @@ export const SKILLS = Object.fromEntries([
   S('cold_breath2', 'Deep Cold', 'Freeze a cone. Hit for 3; wet targets freeze solid.', [1, 1], 'dir', 'cone', { hit: 3 }, { cd: 1, el: 'cold' }),
   S('sluice2', 'Burst Main', 'A jet along a line of 4: hit for 1, push 2, leave water.', [1, 1], 'dir', 'line:4', { hit: 1, push: 2, ground: 'water' }, { el: 'water' }),
   S('static', 'Static Field', 'Shock every neighbour for 2.', [0, 0], 'self', 'ring', { hit: 2 }, { cd: 1, el: 'shock', side: 'foe' }),
-  S('magnet', 'Magnet', 'Pull everything in a line of 4 two tiles toward you.', [1, 1], 'dir', 'line:4', { hit: 1, pull: 2 }, { cd: 2 }),
+  S('magnet', 'Magnet', 'Hit a line of 4 for 1 and pull everything 2 toward you.', [1, 1], 'dir', 'line:4', { hit: 1, pull: 2 }, { cd: 2 }),
   S('coil2', 'Quick Coil', 'Place a coil. It repeats every shock you make.', [1, 4], 'empty', 'one', { spawn: 'coil' }, { cd: 1, arc: true }),
   S('overload2', 'Storm', 'Shock everything around a tile for 3 and stun wet targets.', [1, 4], 'tile', 'cross', { hit: 3, stunWet: 1 }, { cd: 3, el: 'shock', arc: true }),
   S('upheaval', 'Upheaval', 'Lift a cross of ground 1 level and hit for 2.', [1, 3], 'tile', 'cross', { hit: 2, raise: 1 }, { cd: 2, arc: true, side: 'foe' }),
@@ -110,7 +110,7 @@ export const SKILLS = Object.fromEntries([
   S('g_frost', 'Frost Jar', 'Once per fight: flood and freeze a cross. Hit for 1.', [1, 4], 'tile', 'cross', { hit: 1, ground: 'water' }, { cd: 99, arc: true, el: 'cold' }),
   S('g_tonic', 'Bitter Tonic', 'Once per fight: heal an ally for 5.', [0, 1], 'ally', 'one', { heal: 5, cleanse: 1 }, { cd: 99 }),
   S('g_rope', 'Rope Dart', 'Once per fight: leap to an empty tile within 5.', [1, 5], 'empty', 'leap', { hit: 0 }, { cd: 99, arc: true }),
-  S('g_horn', 'Brass Horn', 'Once per fight: push everything around you 3.', [0, 0], 'self', 'ring', { hit: 1, push: 3 }, { cd: 99, side: 'foe' }),
+  S('g_horn', 'Brass Horn', 'Once per fight: hit everything around you for 1 and push it 3.', [0, 0], 'self', 'ring', { hit: 1, push: 3 }, { cd: 99, side: 'foe' }),
   S('g_smoke', 'Cage Trap', 'Once per fight: hit for 1 and stun.', [1, 4], 'enemy', 'one', { hit: 1, give: ['stunned', 1] }, { cd: 99, arc: true }),
 ]);
 
@@ -128,7 +128,7 @@ export const CLASSES = Object.fromEntries([
 
 const F = (id, name, hp, move, climb, color, skill, mind, o = {}) => [id, { id, name, hp, move, climb, color, skills: o.all || [skill], mind, foe: true, ...o }];
 export const FOES = Object.fromEntries([
-  F('cellar_rat', 'Cellar Rat', 3, 4, 1, '#8d8a86', 'gnaw', 'rush', { snap: 1 }),
+  F('cellar_rat', 'Cellar Rat', 3, 4, 1, '#8d8a86', 'gnaw', 'rush', { snap: 1, note: 'Nips for 1 the moment it runs up to somebody, before its real bite.' }),
   F('spitter', 'Pipe Spitter', 4, 2, 1, '#79a65a', 'spit', 'line'),
   F('drudge', 'Drudge', 7, 2, 1, '#a7765a', 'ladle', 'rush', { heavy: true }),
   F('ladler', 'Ladler', 5, 2, 1, '#5f8fb0', 'soak', 'far'),
@@ -151,7 +151,7 @@ export const FOES = Object.fromEntries([
   F('threader', 'Threader', 5, 3, 3, '#6f6a86', 'thread', 'line'),
   F('sower', 'Sower', 6, 2, 1, '#7f9a4a', 'sow', 'support'),
   F('thornback', 'Thornback', 8, 2, 1, '#5f8446', 'claw', 'rush', { thorns: true, note: 'Hitting it from next to it costs you 1 health.' }),
-  F('grain_crow', 'Grain Crow', 4, 5, 3, '#4d4a5c', 'peck', 'rush', { fly: true, snap: 1, note: 'Flies over walls of height, pits and hazards.' }),
+  F('grain_crow', 'Grain Crow', 4, 5, 3, '#4d4a5c', 'peck', 'rush', { fly: true, snap: 1, note: 'Flies over ledges, pits and hazards. Nips for 1 the moment it lands beside somebody, before its real bite.' }),
   F('root_ox', 'Root Ox', 10, 3, 1, '#8a6a4a', 'gore', 'line', { heavy: true }),
   F('snarer', 'Snarer', 6, 2, 1, '#74905a', 'snare', 'far'),
   F('gearling', 'Gearling', 5, 3, 1, '#b08a4e', 'lash', 'rush', { guard: 1 }),

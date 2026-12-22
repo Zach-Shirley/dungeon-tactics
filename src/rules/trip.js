@@ -3,16 +3,17 @@ import { CLASSES, FOES, GEAR, TREE, KIND, loadout } from './data.js'; import { L
 export const AREAS = ['Drowned Cellars', 'Cinder Works', 'Root Granary', 'The Great Wheel'];
 export const LEVEL_AT = [2, 5, 8, 11];                 // fights won before each step of learning
 export const DEPTHS = [
-  { id: 0, name: 'Gentle', text: 'Creatures are weaker, fewer and never grow stronger. Camps mend everything.', foeHp: -1, foePow: -1, bossHp: -0.25, camp: 1, flat: true },
+  { id: 0, name: 'Gentle', text: 'Creatures are weaker, fewer and never grow stronger. Camps mend everything.', foeHp: -1, foePow: -1, bossHp: -0.25, camp: 1, flat: true, last: { fewer: 1, grind: 2, hp: -0.1 } },
   { id: 1, name: 'Standard', text: 'The mill as it is.', foeHp: 0, foePow: 0, bossHp: 0, camp: 0.5 },
   { id: 2, name: 'Deep', text: 'Creatures have 1 more health and hit 1 harder, bosses have a third more. Camps mend less.', foeHp: 1, foePow: 1, bossHp: 0.35, camp: 0.4 },
 ];
 function roll(t, n) { t.rs = (t.rs + 0x6d2b79f5) | 0; let x = Math.imul(t.rs ^ (t.rs >>> 15), 1 | t.rs); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return Math.floor(((x ^ (x >>> 14)) >>> 0) / 4294967296 * n); }
 const pull = (t, L) => L.splice(roll(t, L.length), 1)[0], shuffle = (t, L) => { const a = L.slice(), o = []; while (a.length) o.push(pull(t, a)); return o; };
-export function newTrip(seed, party, depth = 1) {
+// before: what earlier runs met, oldest first, so that new things come first
+export function newTrip(seed, party, depth = 1, before = {}) {
   const t = { v: 1, seed, rs: seed | 0, depth, area: 0, map: [], here: null, row: -1, scrap: 6, wins: 0, fights: 0, falls: 0, flags: {}, log: [], over: null, bag: [], salve: 1, points: 0, seenEvents: [], shop: null, stage: null,
     party: party.map(k => ({ k, hp: CLASSES[k].hp, learned: [], gear: [], wound: 0 })) };
-  t.decks = [0, 1, 2].map(a => shuffle(t, Object.values(LAYOUTS).filter(L => L.area === a && !L.boss).flatMap(L => L.sets.map((_, i) => [L.id, i])))); chart(t); return t;
+  t.decks = [0, 1, 2].map(a => shuffle(t, Object.values(LAYOUTS).filter(L => L.area === a && !L.boss).flatMap(L => L.sets.map((_, i) => [L.id, i])))); const met = before.rooms || [], age = d => met.indexOf(d.join('/')); t.old = before.events || []; for (const d of t.decks) d.sort((a, b) => age(a) - age(b)); chart(t); return t;
 }
 // Six rows of rooms for an area. Two or three rooms a row, joined so that lines never cross.
 function chart(t) {
@@ -34,9 +35,11 @@ export const GOALS = {
 };
 export function enter(t, i) {
   if (t.stage || !options(t).includes(i)) return false; t.row++; t.here = i; const n = room(t); n.been = true;
-  if (n.kind === 'event') { const L = Object.keys(EVENTS).filter(k => !t.seenEvents.includes(k) && (EVENTS[k].area === undefined || EVENTS[k].area === t.area) && (!EVENTS[k].if || EVENTS[k].if(t))); const k = L[roll(t, L.length)]; t.seenEvents.push(k); t.stage = { kind: 'event', id: k }; }
-  else if (n.kind === 'trader') { t.stage = { kind: 'trader', stock: stock(t, 4), used: false }; } else if (n.kind === 'camp') t.stage = { kind: 'camp', left: 2 }; else { const L = LAYOUTS[n.fight[0]], G = Object.keys(GOALS).filter(g => (g !== 'shove' || L.g.join('').includes(' ')) && (g !== 'keep' || /[ck]/.test(L.g.join('')))); t.stage = { kind: 'fight', goal: n.kind === 'boss' ? 'whole' : G[roll(t, G.length)] }; } return true;
+  if (n.kind === 'event') { const L = Object.keys(EVENTS).filter(k => !t.seenEvents.includes(k) && (EVENTS[k].area === undefined || EVENTS[k].area === t.area) && (!EVENTS[k].if || EVENTS[k].if(t))); const due = L.filter(k => EVENTS[k].if), old = t.old || [], fresh = L.filter(k => !old.includes(k)), k = due[0] || (fresh.length ? fresh[roll(t, fresh.length)] : L.sort((a, b) => old.indexOf(a) - old.indexOf(b))[0]); t.seenEvents.push(k); t.stage = { kind: 'event', id: k }; }
+  else if (n.kind === 'trader') { t.stage = { kind: 'trader', stock: stock(t, 4), used: false }; } else if (n.kind === 'camp') t.stage = { kind: 'camp', left: 2 }; else { if (t.flags.ambush) { n.ambush = true; delete t.flags.ambush; } const L = LAYOUTS[n.fight[0]], G = Object.keys(GOALS).filter(g => (g !== 'shove' || L.g.join('').includes(' ')) && (g !== 'keep' || /[ck]/.test(L.g.join('')))); t.stage = { kind: 'fight', goal: n.kind === 'boss' ? 'whole' : G[roll(t, G.length)] }; if (n.kind !== 'boss') (t.rooms ||= []).push(n.fight.join('/')); } return true;
 }
+// Adds a run to what has been met, keeping the latest last
+export function remember(before, t) { const add = (L = [], N) => [...L.filter(k => !N.includes(k)), ...N]; return { events: add(before.events, t.seenEvents), rooms: add(before.rooms, t.rooms || []) }; }
 function stock(t, n) { const have = new Set([...t.bag, ...t.party.flatMap(d => d.gear)]); return shuffle(t, Object.keys(GEAR).filter(g => !have.has(g))).slice(0, n); }
 // Creatures toughen with depth: extra health, extra damage and late arrivals by area
 export const GROW = { hp: [0, 1, 2, 2], pow: [0, 0, 1, 1], boss: [0, 0.1, 0.2, 0.5], late: [2, 3, 3, 0] };
@@ -47,8 +50,9 @@ export function fightSetup(t) {
   if (n.kind !== 'boss' && t.wins > 0) for (let i = 0; i < (D.flat ? 1 : GROW.late[t.area] - (n.kind === 'hard' && t.area > 0 ? 1 : 0)); i++) foes.push([LATE[t.area][(s >> (5 + i * 2)) % 4], [3, 2, 4][i]]); if (n.kind === 'hard') foes.push([HARD[t.area][s % 4], 2], [HARD[t.area][(s >> 3) % 4], 3]); if (n.ambush) foes.push([HARD[t.area][s % 4], 2]);
   if (!t.wins) foes.length = 4;   // the first room is a gentle one
   if (t.flags.quiet) foes.pop(); if (n.kind === 'boss' && t.area === 3 && t.flags.millhands) foes.pop();
+  if (t.area === 3 && D.last) foes.length = Math.max(1, foes.length - D.last.fewer);
   const party = upright(t).map(d => { const l = loadout(d); return { k: d.k, skills: l.skills, mods: { ...l.mods, hp: 0 }, hp: Math.min(d.hp, l.max), max: l.max, ref: t.party.indexOf(d) }; });
-  const o = { flip: !!n.flip, foeHp: D.foeHp + (D.flat ? 0 : GROW.hp[t.area]), foePow: D.foePow + (D.flat ? 0 : GROW.pow[t.area]), bossHp: D.bossHp + (D.flat ? 0 : GROW.boss[t.area]) + (t.flags.wokeRoot && L.id === 'heartwood' ? 0.2 : 0) - (t.flags.crackedMill && L.id === 'great_wheel' ? 0.15 : 0) }; const S = setUp(L, party, foes, s || 1, o); if (t.flags.dark) S.limit -= 3; return S;
+  const o = { flip: !!n.flip, foeHp: D.foeHp + (D.flat ? 0 : GROW.hp[t.area]), foePow: D.foePow + (D.flat ? 0 : GROW.pow[t.area]), bossHp: D.bossHp + (D.flat ? 0 : GROW.boss[t.area]) + (t.area === 3 && D.last ? D.last.hp : 0) + (t.flags.wokeRoot && L.id === 'heartwood' ? 0.2 : 0) - (t.flags.crackedMill && L.id === 'great_wheel' ? 0.15 : 0) }; const S = setUp(L, party, foes, s || 1, o); if (t.flags.dark) S.limit -= 3; if (S.grind && D.last) S.grind = D.last.grind; return S;
 }
 export function fightDone(t, B) {
   const n = room(t), g = GOALS[t.stage.goal], out = { won: B.over === 'won', goal: false, scrap: 0, gear: [], level: false }; t.fights++;
