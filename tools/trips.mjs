@@ -11,7 +11,7 @@ export function runTrip(seed, party, depth, skill, R) {
 }
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   try { os.setPriority(0, 10); } catch { /* fine */ }
-  const [n = 4, skill = 2, depth = 1, salt = 1, file] = process.argv.slice(2), R = { trips: [], fights: [], use: {}, goals: {}, skill: +skill, depth: +depth }, all = Object.keys(CLASSES), t0 = performance.now(), cap = +process.env.SECONDS || 1e9;
+  const [n = 4, skill = 2, depth = 1, salt = 1, file] = process.argv.slice(2), R = { trips: [], fights: [], use: {}, goals: {}, skill: +skill, depth: +depth }, all = Object.keys(CLASSES), t0 = performance.now(), cap = +process.env.CAP || 1e9;
   for (let i = 0; i < +n && performance.now() - t0 < cap * 1000; i++) { const r = makeRng(+salt * 10007 + i), p = all.slice(); while (p.length > 4) p.splice(r.int(p.length), 1); runTrip(+salt * 100003 + i, p, +depth, +skill, R); }
   R.seconds = (performance.now() - t0) / 1000; if (file) fs.writeFileSync(file, JSON.stringify(R)); else (await import('./report.mjs')).report([R]);
 }

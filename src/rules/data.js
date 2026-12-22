@@ -160,7 +160,7 @@ export const FOES = Object.fromEntries([
   F('sluicemaster', 'The Sluicemaster', 26, 3, 1, '#3f7390', 'floodgate', 'line', { boss: true, heavy: true, twin: true, swim: true, all: ['floodgate', 'anchor_drop', 'call_rats'], note: 'Acts twice. Takes 5 from a pit, then climbs out.' }),
   F('furnace_mother', 'The Furnace Mother', 30, 2, 1, '#b5432c', 'fire_rain', 'far', { boss: true, heavy: true, twin: true, fireproof: true, all: ['fire_rain', 'tongs', 'stoke'], note: 'Acts twice. Her clinkers burst for 2, on her as well.' }),
   F('old_root', 'The Old Root', 34, 2, 3, '#6d7a3c', 'fling', 'rush', { boss: true, heavy: true, twin: true, all: ['fling', 'burrow', 'raise_husk'], note: 'Acts twice. Fire hurts it like anything else.' }),
-  F('miller', 'The Miller', 40, 3, 2, '#c9b8a0', 'millstone', 'line', { boss: true, heavy: true, twin: true, guard: 1, all: ['millstone', 'grindstone', 'call_guard'], note: 'Acts twice. The wheel behind him crushes a line every round.' }),
+  F('miller', 'The Miller', 46, 3, 2, '#c9b8a0', 'millstone', 'line', { boss: true, heavy: true, twin: true, guard: 1, all: ['millstone', 'grindstone', 'call_guard'], note: 'Acts twice. The wheel behind him crushes a line every round.' }),
 ]);
 export const PROPS = {
   crate: { id: 'crate', name: 'Crate', hp: 2, prop: true, color: '#a0703f' },

@@ -49,6 +49,6 @@ export function readLayout(L, flip = false) {
 }
 export function setUp(layout, party, foes, seed = 1, o = {}) {
   const m = readLayout(layout, o.flip), at = i => m.slots[i % m.slots.length], mods = k => ({ hp: KIND[k].boss ? Math.round(KIND[k].hp * (o.bossHp || 0)) : o.foeHp || 0, pow: o.foePow || 0 });
-  return { ...m, seed, grind: layout.grind || 0, units: [...party.map((p, i) => ({ ...(typeof p === 'string' ? { k: p } : p), side: 0, x: m.party[i][0], y: m.party[i][1] })), ...foes.map((k, i) => ({ k, side: 1, x: at(i)[0], y: at(i)[1], dir: 1, mods: typeof k === 'string' ? mods(k) : 0 })).filter(q => typeof q.k === 'string'), ...m.props],
+  return { ...m, seed, grind: layout.grind || 0, limit: layout.boss ? 12 : 9, units: [...party.map((p, i) => ({ ...(typeof p === 'string' ? { k: p } : p), side: 0, x: m.party[i][0], y: m.party[i][1] })), ...foes.map((k, i) => ({ k, side: 1, x: at(i)[0], y: at(i)[1], dir: 1, mods: typeof k === 'string' ? mods(k) : 0 })).filter(q => typeof q.k === 'string'), ...m.props],
     waves: foes.map((k, i) => ({ k, i })).filter(q => typeof q.k !== 'string').map(({ k, i }) => ({ k: k[0], round: k[1], x: at(i)[0], y: at(i)[1], mods: mods(k[0]) })) };
 }
