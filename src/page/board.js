@@ -18,9 +18,9 @@ const zAt = (x, y) => { const a = Math.round(x), b = Math.round(y); return V.z[a
 export const toScreen = (x, y) => { const [a, b] = iso(x, y, zAt(x, y)); return [ox + a * S, oy + b * S]; };
 // Which tile is under the pointer. Clicking a figure's body means that figure, unless the ground behind it is what can be chosen.
 export function pick(mx, my) {
-  const px = (mx - ox) / S, py = (my - oy) / S, M = V.marks; let g = -1, d = -1, f = -1, fd = -1, who = null;
+  const px = (mx - ox) / S, py = (my - oy) / S, M = V.marks; let g = -1, d = -1, f = -1, fd = -1, who = null; const aimed = u => M && !M.move && M.tiles.has(at(V.B, u.x, u.y));   // with a skill ready, a target behind a friend comes first
   for (let y = 0; y < V.B.h; y++) for (let x = 0; x < V.B.w; x++) { const i = at(V.B, x, y); if (V.g[i] === T.wall) continue; const [a, b] = iso(x, y, V.z[i]); if (Math.abs(px - a) / TW + Math.abs(py - b) / TH <= 1 && x + y > d) { d = x + y; g = i; } }
-  for (const u of V.u.values()) if (!u.dead) { const [a, b] = iso(u.x, u.y, zAt(u.x, u.y)), k = KIND[u.k].boss ? 1.45 : 1; if (Math.abs(px - a) < 14 * k && py < b + 6 && py > b - 50 * k && u.x + u.y > fd) { fd = u.x + u.y; f = at(V.B, u.x, u.y); who = u; } }
+  for (const u of V.u.values()) if (!u.dead) { const [a, b] = iso(u.x, u.y, zAt(u.x, u.y)), k = KIND[u.k].boss ? 1.45 : 1; if (Math.abs(px - a) < 14 * k && py < b + 6 && py > b - 50 * k && u.x + u.y + (aimed(u) ? 99 : 0) > fd) { fd = u.x + u.y + (aimed(u) ? 99 : 0); f = at(V.B, u.x, u.y); who = u; } }
   if (f < 0 || f === g) return g; if (g >= 0 && M?.tiles.has(g) && !M.tiles.has(f) && (!M.move || who.side !== 0 || who.id === V.sel)) return g; return f;
 }
 

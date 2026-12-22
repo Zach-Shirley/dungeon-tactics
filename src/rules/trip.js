@@ -49,7 +49,7 @@ const LATE = [['cellar_rat', 'spitter', 'ramhog', 'cable_eel'], ['clinker', 'bel
 const HARD = [['drudge', 'spitter', 'ramhog', 'siltback'], ['furnace_hulk', 'riveter', 'slag_crawler', 'bellows'], ['root_ox', 'thornback', 'grain_crow', 'snarer']];
 export function fightSetup(t) {
   const n = room(t), L = LAYOUTS[n.fight[0]], D = DEPTHS[t.depth], foes = L.sets[n.fight[1]].slice(), s = (t.seed ^ (t.area * 977 + t.row * 131 + t.here * 17)) >>> 0;
-  if (n.kind !== 'boss' && t.wins > 0) for (let i = 0; i < (D.flat ? 1 : GROW.late[t.area] - (n.kind === 'hard' && t.area > 0 ? 1 : 0)); i++) foes.push([LATE[t.area][(s >> (5 + i * 2)) % 4], [3, 2, 4][i]]); if (n.kind === 'hard') foes.push([HARD[t.area][s % 4], 2], [HARD[t.area][(s >> 3) % 4], 3]); if (n.ambush) foes.push([HARD[t.area][s % 4], 2]);
+  if (n.kind !== 'boss' && t.wins > 0) for (let i = 0; i < (D.flat ? 1 : GROW.late[t.area] - (n.kind === 'hard' && t.area > 0 ? 1 : 0)); i++) { const c = (s >> (5 + i * 2)) % 4, k = [0, 1, 2, 3].map(q => LATE[t.area][(c + q) % 4]).find(k => foes.filter(f => (typeof f === 'string' ? f : f[0]) === k).length < 2); foes.push([k || LATE[t.area][c], [3, 2, 4][i]]); }  /* never a third of the same kind */ if (n.kind === 'hard') foes.push([HARD[t.area][s % 4], 2], [HARD[t.area][(s >> 3) % 4], 3]); if (n.ambush) foes.push([HARD[t.area][s % 4], 2]);
   if (!t.wins) foes.length = 4;   // the first room is a gentle one
   if (t.flags.quiet) foes.pop(); if (n.kind === 'boss' && t.area === 3 && t.flags.millhands) foes.pop();
   if (t.area === 3 && D.last) foes.length = Math.max(1, foes.length - D.last.fewer);
