@@ -1,6 +1,7 @@
 // Measures boards one at a time, so a single hard room stands out. Every party is fresh and has learned what it would have by then.
 // Usage: node tools/boards.mjs <area> <skill> <fights each> <salt> [hard] [board,board]
-import { newTrip, fightSetup, learn, maxHp } from '../src/rules/trip.js'; import { LAYOUTS } from '../src/rules/maps.js'; import { createBattle, living } from '../src/rules/battle.js'; import { CLASSES } from '../src/rules/data.js'; import { playTurn } from '../src/rules/pilot.js'; import { makeRng } from '../src/rules/rng.js';
+import { newTrip, fightSetup, learn, maxHp, GROW } from '../src/rules/trip.js'; import { LAYOUTS } from '../src/rules/maps.js'; import { createBattle, living } from '../src/rules/battle.js'; import { CLASSES } from '../src/rules/data.js'; import { playTurn } from '../src/rules/pilot.js'; import { makeRng } from '../src/rules/rng.js';
+if (process.env.GROW) Object.assign(GROW, JSON.parse(process.env.GROW));   // try a setting without editing the rules
 const [area = 2, skill = 1, n = 40, salt = 1, kind = 'fight', only = ''] = process.argv.slice(2), rows = [], pc = x => (100 * x).toFixed(1).padStart(5) + '%';
 for (const L of Object.values(LAYOUTS)) if (L.area === +area && (only ? only.split(',').includes(L.id) : true)) for (let s = 0; s < L.sets.length; s++) {
   const q = { id: `${L.id}/${s}`, n: 0, lost: 0, down: 0, lose: 0, rounds: 0 };
@@ -9,4 +10,5 @@ for (const L of Object.values(LAYOUTS)) if (L.area === +area && (only ? only.spl
     q.n++; q.lost += 1 - living(B, 0).reduce((a, u) => a + u.hp, 0) / full; q.down += 4 - living(B, 0).length; q.lose += B.over !== 'won'; q.rounds += B.round; }
   rows.push(q);
 }
+const all = rows.filter(q => !LAYOUTS[q.id.split('/')[0]].boss); if (all.length) console.log(`ordinary rooms: health lost ${pc(all.reduce((a, q) => a + q.lost / q.n, 0) / all.length)}, lost fights ${pc(all.reduce((a, q) => a + q.lose / q.n, 0) / all.length)}`);
 rows.sort((a, b) => b.lost / b.n - a.lost / a.n); for (const q of rows) console.log(`${q.id.padEnd(20)} health lost ${pc(q.lost / q.n)}  down ${(q.down / q.n).toFixed(2)}  lost fights ${pc(q.lose / q.n)}  rounds ${(q.rounds / q.n).toFixed(1)}  n=${q.n}`);
