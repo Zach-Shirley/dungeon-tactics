@@ -9,16 +9,16 @@ export const living = (B, side) => B.units.filter(u => u.hp > 0 && u.side === si
 const isWall = (B, i) => B.g[i] === T.wall;
 
 // map: { rows: ["..#~"], heights: ["0012"], party: [[x,y]], } units: [{k,x,y,side,skills?,hp?,max?,mods?}]
-export function createBattle({ w, h, g, z, units, waves = [], seed = 1 }) {
-  const B = { w, h, g: g.slice(), z: z.slice(), fire: new Array(w * h).fill(0), units: [], round: 1, phase: 'party', over: null, seed, nid: 1, ev: null, limit: 14, waves: waves.map(q => ({ ...q })) };
+export function createBattle({ w, h, g, z, units, waves = [], seed = 1, limit = 14, grind = 0 }) {
+  const B = { w, h, g: g.slice(), z: z.slice(), fire: new Array(w * h).fill(0), units: [], round: 1, phase: 'party', over: null, seed, nid: 1, ev: null, limit, grind, line: null, sunk: 0, waves: waves.map(q => ({ ...q })) };
   for (const u of units) add(B, u);
-  for (const u of B.units) if (u.side === 1) plan(B, u, true);
+  turnWheel(B); for (const u of B.units) if (u.side === 1) plan(B, u, true);
   return B;
 }
 function add(B, o) {
   const K = KIND[o.k], m = o.mods || {};
   const u = { id: B.nid++, k: o.k, side: K.prop ? 2 : o.side, x: o.x, y: o.y, hp: o.hp ?? K.hp + (m.hp || 0), max: o.max ?? K.hp + (m.hp || 0), move: (K.move || 0) + (m.move || 0), climb: (K.climb || 0) + (m.climb || 0), pow: m.pow || 0,
-    skills: o.skills || K.skills || [], cd: {}, c: {}, guard: m.guard || 0, moved: false, acted: false, dir: o.dir || 0, plan: null, ref: o.ref ?? null, heavy: !!(K.heavy || m.heavy), boss: !!K.boss, fireproof: !!(K.fireproof || m.fireproof), mods: m };
+    skills: o.skills || K.skills || [], cd: {}, c: {}, guard: (K.guard || 0) + (m.guard || 0), moved: false, acted: false, dir: o.dir || 0, plan: null, ref: o.ref ?? null, heavy: !!(K.heavy || m.heavy), boss: !!K.boss, fireproof: !!(K.fireproof || m.fireproof), swim: !!(K.swim || m.swim), fly: !!K.fly, mods: m };
   B.units.push(u); return u;
 }
 export function clone(B) {
@@ -38,15 +38,15 @@ export function reach(B, u) {
     const x = i % B.w, y = (i / B.w) | 0;
     for (const [dx, dy] of DIRS) {
       const nx = x + dx, ny = y + dy; if (!inside(B, nx, ny)) continue;
-      const n = at(B, nx, ny), k = B.g[n]; if (k === T.wall || k === T.pit) continue;
-      const up = B.z[n] - B.z[i]; if (up > u.climb || up < -2) continue;
+      const n = at(B, nx, ny), k = B.g[n]; if (k === T.wall || (k === T.pit && !u.fly)) continue;
+      const up = B.z[n] - B.z[i]; if (!u.fly && (up > u.climb || up < -2)) continue;
       const o = unitAt(B, nx, ny); if (o && o.side !== u.side) continue;
-      const c = cost + 1 + (k === T.bramble || k === T.water ? 1 : 0); if (c > u.move) continue;
+      const c = cost + 1 + (!u.fly && (k === T.bramble || (k === T.water && !u.swim)) ? 1 : 0); if (c > u.move) continue;
       const old = out.get(n); if (old && old.cost <= c) continue;
       out.set(n, { cost: c, from: i }); q.push([n, c]);
     }
   }
-  for (const [i] of out) if (i !== start && unitAt(B, i % B.w, (i / B.w) | 0)) out.get(i).pass = true;
+  for (const [i] of out) if (i !== start && (B.g[i] === T.pit || unitAt(B, i % B.w, (i / B.w) | 0))) out.get(i).pass = true;
   return out;
 }
 export const pathTo = (R, i) => { const p = []; while (i !== -1) { p.unshift(i); i = R.get(i).from; } return p; };
@@ -60,11 +60,11 @@ export function walk(B, u, i, R = reach(B, u)) {
 }
 // What the ground does to someone entering a tile
 function touch(B, u, i, stop) {
-  if (u.hp <= 0) return;
+  if (u.hp <= 0 || (u.fly && !stop)) return;
   if (B.fire[i] > 0 && !u.fireproof) { if (stop || !u.c.burning) give(B, u, 'burning', 2); }
   if (B.g[i] === T.water) { if (u.c.burning) delete u.c.burning; if (u.side < 2) u.c.wet = 2; }
   if (B.g[i] === T.lava && stop && !u.fireproof) { harm(B, u, 3, 'fire'); give(B, u, 'burning', 2); }
-  if (B.g[i] === T.bramble && stop && u.side < 2) harm(B, u, 1, 'thorn');
+  if (B.g[i] === T.bramble && stop && u.side < 2 && !u.fly && !u.mods.thornproof) harm(B, u, 1, 'thorn');
 }
 function give(B, u, c, n) {
   if (u.side === 2 && c !== 'burning') return;
@@ -83,18 +83,22 @@ export function harm(B, u, n, why, by) {
   if (u.guard > 0 && why !== 'burn') { const g = Math.min(u.guard, n); u.guard -= g; n -= g; if (g) say(B, { k: 'guard', id: u.id, n: g }); }
   n = Math.min(n, u.hp); u.hp -= n;
   say(B, { k: 'harm', id: u.id, n, why, x: u.x, y: u.y });
+  if (direct && by && by !== u && by.hp > 0 && (KIND[u.k].thorns || u.mods.thorns) && Math.abs(by.x - u.x) + Math.abs(by.y - u.y) === 1) harm(B, by, 1, 'thorn');
   if (u.hp <= 0) die(B, u, by);
   return n;
 }
 function die(B, u, by) {
+  if (by && by.side === 0 && u.side === 1 && by.mods.dash) by.moved = false;
   u.hp = 0; u.plan = null; say(B, { k: 'die', id: u.id, x: u.x, y: u.y });
+  const sp = KIND[u.k].splits; if (sp) for (let k = 0; k < sp[1]; k++) { const i = freeNear(B, u.x, u.y); if (i >= 0) { const n = add(B, { k: sp[0], x: i % B.w, y: (i / B.w) | 0, side: u.side, dir: 1 }); say(B, { k: 'spawn', id: n.id }); } }
+  if (KIND[u.k].leaves) setGround(B, at(B, u.x, u.y), KIND[u.k].leaves);
   const b = KIND[u.k].bursts;
   if (b) { say(B, { k: 'burst', x: u.x, y: u.y }); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = u.x + dx, y = u.y + dy; if (!inside(B, x, y) || isWall(B, at(B, x, y))) continue; ignite(B, at(B, x, y)); const o = unitAt(B, x, y); if (o) { harm(B, o, b, 'burst', by); if (o.hp > 0 && (dx || dy)) shove(B, o, Math.abs(dx) >= Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)], 1, by); } } }
 }
 // Moves a unit n tiles in a direction. Collisions, drops, pits and ice are all resolved here.
 export function shove(B, u, d, n, by) {
   if (u.hp <= 0 || (!d[0] && !d[1])) return;
-  if (u.heavy && n > 0) n -= 1;
+  if (u.k === 'anchor') return; if (u.heavy && n > 0) n -= 1;
   let slid = 0;
   while (n > 0 && u.hp > 0) {
     const x = u.x + d[0], y = u.y + d[1], i0 = at(B, u.x, u.y);
@@ -104,12 +108,12 @@ export function shove(B, u, d, n, by) {
     if (B.z[i] - B.z[i0] === 1 && !slid && B.g[i0] !== T.ice) { /* a single step up can be shoved over */ }
     if (o) { bump(B, u, o, by); return; }
     u.x = x; u.y = y; say(B, { k: 'slide', id: u.id, x, y });
-    if (B.g[i] === T.pit) {
+    if (B.g[i] === T.pit && !u.fly) {
       say(B, { k: 'pit', id: u.id, x, y });
-      if (u.boss) { u.x = i0 % B.w; u.y = (i0 / B.w) | 0; harm(B, u, 5, 'pit', by); } else if (u.side === 0) { u.x = i0 % B.w; u.y = (i0 / B.w) | 0; harm(B, u, 4, 'pit', by); } else { u.fell = true; u.hp = 0; u.plan = null; say(B, { k: 'die', id: u.id, x, y }); }
+      if (u.boss) { u.x = i0 % B.w; u.y = (i0 / B.w) | 0; harm(B, u, 5, 'pit', by); } else if (u.side === 0) { u.x = i0 % B.w; u.y = (i0 / B.w) | 0; harm(B, u, 4, 'pit', by); } else { u.fell = true; u.hp = 0; B.sunk++; u.plan = null; say(B, { k: 'die', id: u.id, x, y }); }
       return;
     }
-    const drop = B.z[i0] - B.z[i]; if (drop > 1) harm(B, u, drop, 'fall', by);
+    const drop = B.z[i0] - B.z[i]; if (drop > 1 && !u.fly && !u.mods.nofall) harm(B, u, drop, 'fall', by);
     n--; if (B.g[i] === T.ice && n === 0 && slid < 8) { n = 1; slid++; }
     touch(B, u, i, n === 0);
   }
@@ -131,7 +135,7 @@ function ignite(B, i) {
 }
 function setGround(B, i, kind) {
   if (kind === 'fire') return ignite(B, i);
-  const g = B.g[i]; if (g === T.wall || g === T.pit || g === T.lava) return;
+  const g = B.g[i]; if (g === T.wall || g === T.pit || g === T.lava || g >= T.east) return;
   if (kind === 'water') { B.fire[i] = 0; if (g !== T.ice) B.g[i] = T.water; const o = unitAt(B, i % B.w, (i / B.w) | 0); if (o && o.side < 2) { delete o.c.burning; o.c.wet = 2; } }
   if (kind === 'oil') { if (B.fire[i] > 0) { B.fire[i] = 3; return; } if (g !== T.water) B.g[i] = T.oil; }
   if (kind === 'ice' && g === T.water) B.g[i] = T.ice;
@@ -186,16 +190,18 @@ export function shape(B, u, id, i) {
 }
 
 // ---------------------------------------------------------------- doing
+const RISE = ['burning', 'wet', 'frozen', 'rooted', 'marked'];
+function power(B, u, o) { const m = u.mods; let n = u.pow + (u.c.driven ? 1 : 0); if (m.low && u.hp * 2 <= u.max) n += m.low; if (m.full && u.hp >= u.max) n += m.full; if (m.vs && o) for (const c of RISE) if (m.vs === c && (o.c[c] || (c === 'wet' && B.g[at(B, o.x, o.y)] === T.water))) { n++; break; } return n; }
 export function use(B, u, id, i, i2 = -1) {
   const s = SKILLS[id], f = s.fx, tiles = shape(B, u, id, i), x = i % B.w, y = (i / B.w) | 0, d0 = dirTo(u.x, u.y, x, y), z0 = B.z[at(B, u.x, u.y)];
   if (s.aim !== 'self' && (d0[0] || d0[1])) u.dir = DIRS.findIndex(q => q[0] === d0[0] && q[1] === d0[1]);
   if (s.cd) u.cd[id] = s.cd + 1;
   say(B, { k: 'use', id: u.id, skill: id, i, tiles });
   const kind = s.area.split(':')[0];
-  if (kind === 'toss') { const o = unitAt(B, x, y); if (!o || i2 < 0) return; const from = B.z[i]; o.x = i2 % B.w; o.y = (i2 / B.w) | 0; say(B, { k: 'fly', id: o.id, x: o.x, y: o.y }); if (B.g[i2] === T.pit) { o.x = x; o.y = y; if (o.side === 1 && !o.boss) { o.hp = 0; o.plan = null; o.fell = true; say(B, { k: 'pit', id: o.id, x: i2 % B.w, y: (i2 / B.w) | 0 }); say(B, { k: 'die', id: o.id, x: i2 % B.w, y: (i2 / B.w) | 0 }); } else harm(B, o, 4, 'pit', u); return; } if (o.side !== u.side) harm(B, o, f.hit + u.pow, 'hit', u); const drop = from - B.z[i2]; if (drop > 1) harm(B, o, drop, 'fall', u); touch(B, o, i2, true); return; }
-  if (kind === 'leap') { u.x = x; u.y = y; say(B, { k: 'fly', id: u.id, x, y }); touch(B, u, i, true); for (const [a, b] of DIRS) { const o = unitAt(B, x + a, y + b); if (o && o.side !== u.side) harm(B, o, f.hit + u.pow, 'hit', u); } return; }
-  if (kind === 'charge') { let last = null; for (const j of tiles) { if (unitAt(B, j % B.w, (j / B.w) | 0)) { last = j; break; } u.x = j % B.w; u.y = (j / B.w) | 0; say(B, { k: 'slide', id: u.id, x: u.x, y: u.y }); touch(B, u, j, false); if (u.hp <= 0) return; } touch(B, u, at(B, u.x, u.y), true); if (last !== null) { const o = unitAt(B, last % B.w, (last / B.w) | 0); harm(B, o, f.hit + u.pow, 'hit', u); shove(B, o, d0, f.push, u); } return; }
-  if (f.spawn) { const n = add(B, { k: f.spawn, x, y }); say(B, { k: 'spawn', id: n.id }); return; }
+  if (kind === 'toss') { const o = unitAt(B, x, y); if (!o || i2 < 0) return; const from = B.z[i]; o.x = i2 % B.w; o.y = (i2 / B.w) | 0; say(B, { k: 'fly', id: o.id, x: o.x, y: o.y }); if (B.g[i2] === T.pit) { o.x = x; o.y = y; if (o.side === 1 && !o.boss) { o.hp = 0; o.plan = null; o.fell = true; B.sunk++; say(B, { k: 'pit', id: o.id, x: i2 % B.w, y: (i2 / B.w) | 0 }); say(B, { k: 'die', id: o.id, x: i2 % B.w, y: (i2 / B.w) | 0 }); } else harm(B, o, 4, 'pit', u); return; } if (o.side !== u.side) harm(B, o, f.hit + power(B, u, o), 'hit', u); const drop = from - B.z[i2]; if (drop > 1) harm(B, o, drop, 'fall', u); touch(B, o, i2, true); return; }
+  if (kind === 'leap') { u.x = x; u.y = y; say(B, { k: 'fly', id: u.id, x, y }); touch(B, u, i, true); for (const [a, b] of DIRS) { const o = unitAt(B, x + a, y + b); if (o && o.side !== u.side) harm(B, o, f.hit + power(B, u, o), 'hit', u); } return; }
+  if (kind === 'charge') { let last = null; for (const j of tiles) { if (unitAt(B, j % B.w, (j / B.w) | 0)) { last = j; break; } u.x = j % B.w; u.y = (j / B.w) | 0; say(B, { k: 'slide', id: u.id, x: u.x, y: u.y }); touch(B, u, j, false); if (u.hp <= 0) return; } touch(B, u, at(B, u.x, u.y), true); if (last !== null) { const o = unitAt(B, last % B.w, (last / B.w) | 0); harm(B, o, f.hit + power(B, u, o), 'hit', u); shove(B, o, d0, f.push + (u.mods.push || 0), u); } return; }
+  if (f.spawn) { const n = add(B, { k: f.spawn, x, y, side: u.side, dir: 1 }); say(B, { k: 'spawn', id: n.id }); return; }
   // farthest first for pushes so a row of enemies moves together
   const far = tiles.slice().sort((a, b) => dist(B, u, b) - dist(B, u, a)), order = f.pull ? far.reverse() : far, struck = new Set();
   for (const j of order) {
@@ -204,17 +210,19 @@ export function use(B, u, id, i, i2 = -1) {
     if (f.ground && f.ground !== 'fire') setGround(B, j, f.ground);
     if (o && !struck.has(o.id) && !(s.side === 'ally' && o.side !== u.side) && !(s.side === 'foe' && o.side === u.side)) {
       struck.add(o.id);
-      if (f.hit) { let n = f.hit + u.pow + (f.high && z0 > B.z[j] ? f.high : 0); if (!f.high) { const dz = z0 - B.z[j]; n = Math.max(1, n + (dz > 0 ? 1 : dz < 0 ? -1 : 0)); } if (s.el === 'shock') shock(B, u, j, n, struck); else harm(B, o, n, 'hit', u); }
+      if (f.hit) { let n = f.hit + power(B, u, o) + (f.high && z0 > B.z[j] ? f.high : 0) + (u.mods.high && z0 > B.z[j] ? 1 : 0); if (!f.high) { const dz = z0 - B.z[j]; n = Math.max(1, n + (dz > 0 ? 1 : dz < 0 ? -1 : 0)); } if (s.el === 'shock') shock(B, u, j, n, struck); else harm(B, o, n, 'hit', u); }
       if (s.el === 'cold' && o.hp > 0) { if (o.c.wet || B.g[j] === T.water) { delete o.c.wet; give(B, o, 'frozen', 1); } }
       if (f.stunWet && o.hp > 0 && (o.c.wet || B.g[j] === T.water)) give(B, o, 'stunned', 1);
       if (f.give && o.hp > 0) give(B, o, f.give[0], f.give[1]);
       if (f.heal) { const n = Math.min(o.max - o.hp, f.heal + (u.mods.heal || 0)); o.hp += n; say(B, { k: 'heal', id: o.id, n }); }
       if (f.cleanse) for (const c of ['burning', 'frozen', 'stunned', 'rooted', 'marked']) delete o.c[c];
       if (f.guard) { o.guard = Math.max(o.guard, f.guard + (u.mods.shield || 0)); say(B, { k: 'shield', id: o.id }); }
+      if (f.swap) { const a0 = u.x, b0 = u.y; u.x = o.x; u.y = o.y; o.x = a0; o.y = b0; say(B, { k: 'fly', id: u.id, x: u.x, y: u.y }); say(B, { k: 'fly', id: o.id, x: a0, y: b0 }); touch(B, u, at(B, u.x, u.y), true); touch(B, o, at(B, o.x, o.y), true); }
+      if (f.drive && o.side === u.side) { o.c.driven = 2; say(B, { k: 'give', id: o.id, c: 'driven' }); }
       if (f.ready) { o.moved = o.acted = false; say(B, { k: 'ready', id: o.id }); }
       if (f.push && o.hp > 0) shove(B, o, kind === 'line' || kind === 'sweep' || kind === 'cone' || kind === 'bolt' ? d0 : dirTo(kind === 'cross' ? x : u.x, kind === 'cross' ? y : u.y, a, b), f.push + (u.mods.push || 0), u);
       if (f.pull && o.hp > 0) shove(B, o, dirTo(a, b, u.x, u.y), Math.min(f.pull, dist(B, u, j) - 1), u);
-    } else if (!o && s.el === 'shock' && B.g[j] === T.water) shock(B, u, j, f.hit + u.pow, struck);
+    } else if (!o && s.el === 'shock' && B.g[j] === T.water) shock(B, u, j, f.hit + power(B, u, null), struck);
     if (f.ground === 'fire') ignite(B, j);
     if (s.el === 'cold') setGround(B, j, 'ice');
     if (s.el === 'fire' && f.ground !== 'fire' && B.g[j] === T.oil) ignite(B, j);
@@ -244,14 +252,20 @@ function check(B) { if (B.over) return; if (!living(B, 1).length && !B.waves.len
 
 // ---------------------------------------------------------------- enemies
 // Attacks are stored relative to the attacker, so moving the attacker moves the attack.
-export function planTiles(B, u) { if (!u.plan || u.hp <= 0) return []; const t = planTarget(B, u); return t < 0 ? [] : shape(B, u, u.plan.skill, t); }
-function planTarget(B, u) { const x = u.x + u.plan.dx, y = u.y + u.plan.dy; return inside(B, x, y) && !isWall(B, at(B, x, y)) ? at(B, x, y) : -1; }
+export function planTiles(B, u, q = u.plan) { if (!q || u.hp <= 0) return []; const t = planTarget(B, u, q); return t < 0 ? [] : shape(B, u, q.skill, t); }
+export const lineTiles = B => { const out = []; if (B.line) for (let k = 0; k < (B.line.row ? B.w : B.h); k++) { const i = B.line.row ? at(B, k, B.line.n) : at(B, B.line.n, k); if (!isWall(B, i) && B.g[i] !== T.pit) out.push(i); } return out; };
+// The Great Wheel shows which row or column it will crush next, following where most delvers stand.
+function turnWheel(B) { if (!B.grind) return; const row = B.round % 2 === 0; let best = -1, bs = -1; for (let n = 0; n < (row ? B.h : B.w); n++) { let v = ((n * 7 + B.round * 5 + B.seed) % 11) * 0.05; for (const u of living(B, 0)) if ((row ? u.y : u.x) === n) v++; if (v > bs) { bs = v; best = n; } } B.line = { row, n: best }; }
+function planTarget(B, u, q = u.plan) { const x = u.x + q.dx, y = u.y + q.dy; return inside(B, x, y) && !isWall(B, at(B, x, y)) ? at(B, x, y) : -1; }
 export function endTurn(B) { if (B.over || B.phase !== 'party') return; resolve(B); if (!B.over) renew(B); }
 // Copy of the fight after the enemies have done what they are showing. Used for the damage forecast and by the computer player.
 export function forecast(B) { const F = clone(B); if (!F.over) resolve(F); return F; }
 function resolve(B) {
   B.phase = 'foes'; for (const u of living(B, 0)) { delete u.c.frozen; delete u.c.stunned; delete u.c.rooted; }
-  for (const u of B.units.slice()) { if (u.side !== 1 || u.hp <= 0 || !u.plan) continue; if (u.c.frozen || u.c.stunned) { say(B, { k: 'lost', id: u.id }); continue; } const t = planTarget(B, u); if (t >= 0) use(B, u, u.plan.skill, t); u.plan = null; check(B); if (B.over) return; }
+  for (const u of B.units.slice()) { if (u.side !== 1 || u.hp <= 0 || !u.plan) continue; if (u.c.frozen || u.c.stunned) { say(B, { k: 'lost', id: u.id }); continue; } const p = u.plan; for (const q of [p, p.more]) { if (!q || u.hp <= 0) continue; const t = planTarget(B, u, q); if (t >= 0) use(B, u, q.skill, t); check(B); if (B.over) return; } u.plan = null; delete u.c.driven; }
+  // the wheel's teeth, then moving belts
+  if (B.line) { say(B, { k: 'grind', tiles: lineTiles(B) }); for (const i of lineTiles(B)) { const o = unitAt(B, i % B.w, (i / B.w) | 0); if (o && !o.boss) harm(B, o, B.grind, 'grind'); } check(B); if (B.over) return; }
+  const rode = new Set(); for (const u of B.units.slice()) { const g = B.g[at(B, u.x, u.y)]; if (u.hp > 0 && g >= T.east && !u.fly && !rode.has(u.id)) { rode.add(u.id); const d = DIRS[g - T.east]; if (!unitAt(B, u.x + d[0], u.y + d[1])) shove(B, u, d, u.heavy ? 2 : 1); } } check(B); if (B.over) return;
   // burning and standing in fire
   for (const u of B.units.slice()) { if (u.hp <= 0) continue; const i = at(B, u.x, u.y); if (B.fire[i] > 0) give(B, u, 'burning', 2); if (u.c.burning) { harm(B, u, 1, 'burn'); u.c.burning--; if (!u.c.burning) delete u.c.burning; } if (B.g[i] === T.water && u.side < 2) u.c.wet = 2; else if (u.c.wet) { u.c.wet--; if (!u.c.wet) delete u.c.wet; } if (u.c.marked) { u.c.marked--; if (!u.c.marked) delete u.c.marked; } }
   for (let i = 0; i < B.fire.length; i++) if (B.fire[i] > 0) B.fire[i]--;
@@ -264,8 +278,8 @@ function renew(B) {
   // reinforcements climb in where they were marked; anything standing there makes them come up beside it
   for (const q of B.waves.filter(q => q.round <= B.round)) { const i = freeNear(B, q.x, q.y); if (i < 0) continue; const n = add(B, { k: q.k, side: 1, x: i % B.w, y: (i / B.w) | 0, dir: 1, mods: q.mods }); say(B, { k: 'arrive', id: n.id }); }
   B.waves = B.waves.filter(q => q.round > B.round);
-  for (const u of living(B, 1)) { if (u.c.frozen || u.c.stunned) { delete u.c.frozen; delete u.c.stunned; } plan(B, u); delete u.c.rooted; check(B); }
-  for (const u of B.units) { u.moved = u.acted = false; for (const k in u.cd) if (u.cd[k] > 0) u.cd[k]--; if (u.side === 0) u.guard = u.mods.guard || 0; }
+  turnWheel(B); for (const u of living(B, 1)) { u.guard = Math.max(u.guard, (KIND[u.k].guard || 0) + (u.mods.guard || 0)); if (u.c.frozen || u.c.stunned) { delete u.c.frozen; delete u.c.stunned; } plan(B, u); delete u.c.rooted; check(B); }
+  for (const u of B.units) { u.moved = u.acted = false; for (const k in u.cd) if (u.cd[k] > 0) u.cd[k]--; if (u.side === 0) { u.guard = u.mods.guard || 0; if (u.mods.soak && u.hp > 0 && u.hp < u.max && B.g[at(B, u.x, u.y)] === T.water) { u.hp++; say(B, { k: 'heal', id: u.id, n: 1 }); } } }
   B.phase = 'party'; say(B, { k: 'round', n: B.round });
 }
 // An enemy picks where to stand and what to threaten. It values hitting several delvers, high ground and staying off fire.
@@ -275,12 +289,13 @@ function plan(B, u, first) {
   let n = 0;
   for (const [i, r] of R) {
     if (r.pass) continue; const x = i % B.w, y = (i / B.w) | 0; let s = -r.cost * 0.08 + B.z[i] * 0.5; const own = u.x, oy = u.y;
-    if (B.fire[i] > 0 && !u.fireproof) s -= 4; if (B.g[i] === T.lava && !u.fireproof) s -= 9; if (B.g[i] === T.bramble) s -= 2;
+    if (B.fire[i] > 0 && !u.fireproof) s -= 4; if (B.g[i] === T.lava && !u.fireproof) s -= 9; if (B.g[i] === T.bramble && !u.fly) s -= 2; if (B.line && !u.boss && (B.line.row ? y : x) === B.line.n) s -= 3; if (u.swim && B.g[i] === T.water) s += 1;
     let near = 99; for (const f of foes) near = Math.min(near, Math.abs(f.x - x) + Math.abs(f.y - y));
     s -= K.mind === 'far' || K.mind === 'support' ? Math.abs(near - 3) * 0.35 : near * 0.45;
     s += ((base * (i + 3)) % 17) * 0.02;
     u.x = x; u.y = y; let top = null, ts = 0;
     for (const sk of u.skills) { if (u.cd[sk] > 0) continue; for (const t of targets(B, u, sk)) { const v = threat(B, u, sk, t); if (v > ts) { ts = v; top = { skill: sk, dx: t % B.w - x, dy: ((t / B.w) | 0) - y }; } } }
+    if (top && K.twin) { let t2 = 0; for (const sk of u.skills) { if (sk === top.skill || u.cd[sk] > 0) continue; for (const t of targets(B, u, sk)) { const v = threat(B, u, sk, t); if (v > t2) { t2 = v; top.more = { skill: sk, dx: t % B.w - x, dy: ((t / B.w) | 0) - y }; } } } ts += t2; }
     u.x = own; u.y = oy; s += ts * 3; n++;
     if (s > bs) { bs = s; best = { i, plan: top }; }
   }
@@ -291,7 +306,7 @@ function plan(B, u, first) {
 function nip(B, u, n) { let o = null; for (const [a, b] of DIRS) { const q = inside(B, u.x + a, u.y + b) && unitAt(B, u.x + a, u.y + b); if (q && q.side === 0 && Math.abs(B.z[at(B, q.x, q.y)] - B.z[at(B, u.x, u.y)]) <= 1 && (!o || q.hp < o.hp)) o = q; } if (o) { say(B, { k: 'nip', id: u.id, to: o.id }); harm(B, o, n + u.pow, 'hit', u); } }
 function freeNear(B, x, y) { for (let d = 0; d < 4; d++) for (let b = -d; b <= d; b++) for (let a = -d; a <= d; a++) { if (Math.abs(a) + Math.abs(b) !== d || !inside(B, x + a, y + b)) continue; const i = at(B, x + a, y + b); if (B.g[i] !== T.wall && B.g[i] !== T.pit && !unitAt(B, x + a, y + b)) return i; } return -1; }
 function threat(B, u, sk, t) {
-  const f = SKILLS[sk].fx; let v = 0;
-  for (const j of shape(B, u, sk, t)) { const o = unitAt(B, j % B.w, (j / B.w) | 0); if (!o || o === u) continue; if (f.heal) { if (o.side === u.side) v += Math.min(f.heal, o.max - o.hp); continue; } if (o.side === 0) v += (f.hit || 0) + (o.hp <= f.hit ? 2 : 0) + (f.push ? 0.5 : 0) + (12 - o.hp) * 0.05; else if (o.side === u.side) v -= (f.hit || 0) * 1.1; }
+  const f = SKILLS[sk].fx; let v = 0; if (f.spawn) return 2.2 + (((t * 13 + B.round * 7 + u.id) % 9) * 0.05) - (living(B, 1).length > 7 ? 9 : 0);
+  for (const j of shape(B, u, sk, t)) { const o = unitAt(B, j % B.w, (j / B.w) | 0); if (!o || o === u) continue; if (f.drive) { if (o.side === u.side && !o.c.driven && !SKILLS[KIND[o.k].skills[0]].fx.drive) v += 1.8; continue; } if (f.heal) { if (o.side === u.side) v += Math.min(f.heal, o.max - o.hp); continue; } if (o.side === 0) v += (f.hit || 0) + (o.hp <= f.hit ? 2 : 0) + (f.push || f.pull ? 0.5 : 0) + (f.give ? 1.2 : 0) + (12 - o.hp) * 0.05; else if (o.side === u.side) v -= (f.hit || 0) * 1.1; }
   return v;
 }

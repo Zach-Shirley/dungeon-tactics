@@ -1,0 +1,78 @@
+// The expedition: route, party, gear, events, camps and endings. Plain data in, plain data out, so it can be saved at any step.
+import { CLASSES, FOES, GEAR, TREE, KIND, loadout } from './data.js'; import { LAYOUTS, setUp } from './maps.js'; import { living } from './battle.js'; import { EVENTS } from './events.js';
+export const AREAS = ['Drowned Cellars', 'Cinder Works', 'Root Granary', 'The Great Wheel'];
+export const LEVEL_AT = [2, 5, 8, 11];                 // fights won before each step of learning
+export const DEPTHS = [
+  { id: 0, name: 'Gentle', text: 'Creatures have 1 less health. Camps mend everything.', foeHp: -1, foePow: 0, bossHp: -0.2, camp: 1 },
+  { id: 1, name: 'Standard', text: 'The mill as it is.', foeHp: 0, foePow: 0, bossHp: 0, camp: 0.6 },
+  { id: 2, name: 'Deep', text: 'Creatures have 1 more health, bosses a third more. Camps mend less.', foeHp: 1, foePow: 0, bossHp: 0.35, camp: 0.45 },
+];
+function roll(t, n) { t.rs = (t.rs + 0x6d2b79f5) | 0; let x = Math.imul(t.rs ^ (t.rs >>> 15), 1 | t.rs); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return Math.floor(((x ^ (x >>> 14)) >>> 0) / 4294967296 * n); }
+const pull = (t, L) => L.splice(roll(t, L.length), 1)[0], shuffle = (t, L) => { const a = L.slice(), o = []; while (a.length) o.push(pull(t, a)); return o; };
+export function newTrip(seed, party, depth = 1) {
+  const t = { v: 1, seed, rs: seed | 0, depth, area: 0, map: [], here: null, row: -1, scrap: 6, wins: 0, fights: 0, falls: 0, flags: {}, log: [], over: null, bag: [], salve: 1, points: 0, seenEvents: [], shop: null, stage: null,
+    party: party.map(k => ({ k, hp: CLASSES[k].hp, learned: [], gear: [], wound: 0 })) };
+  t.decks = [0, 1, 2].map(a => shuffle(t, Object.values(LAYOUTS).filter(L => L.area === a && !L.boss).flatMap(L => L.sets.map((_, i) => [L.id, i])))); chart(t); return t;
+}
+// Six rows of rooms for an area. Two or three rooms a row, joined so that lines never cross.
+function chart(t) {
+  if (t.area === 3) { t.map = [[{ kind: 'camp', x: 0.5, to: [0] }], [{ kind: 'boss', x: 0.5, to: [], fight: ['great_wheel', 0] }]]; t.row = -1; t.here = null; return; }
+  const rows = [['fight'], ['fight', 'event', 'event'], ['trader', 'hard', 'fight'], ['fight', 'event', 'hard'], ['camp', 'trader', 'camp'], ['boss']], deck = t.decks[t.area], used = [];
+  const draw = () => { const i = deck.findIndex(([id]) => !used.includes(id)); const d = deck.splice(i < 0 ? 0 : i, 1)[0] || [Object.values(LAYOUTS).find(L => L.area === t.area && !L.boss).id, 0]; used.push(d[0]); if (used.length > 4) used.shift(); deck.push(d); return d; };
+  t.map = rows.map((kinds, r) => { let K = shuffle(t, kinds); if (K.length > 2 && roll(t, 3) === 0) { const spare = K.findIndex(k => K.indexOf(k) !== K.lastIndexOf(k)); if (spare >= 0) K.splice(spare, 1); } return K.map((kind, i) => { const n = { kind, x: (i + 0.5) / K.length + (K.length > 1 ? (roll(t, 9) - 4) * 0.012 : 0), to: [] }; if (kind === 'boss') n.fight = [Object.values(LAYOUTS).find(L => L.area === t.area && L.boss).id, 0]; else if (kind === 'fight' || kind === 'hard') { n.fight = draw(); n.flip = roll(t, 2) === 1; } return n; }); });
+  for (let r = 0; r < t.map.length - 1; r++) { const a = t.map[r], b = t.map[r + 1]; if (a.length === 1) a[0].to = b.map((_, i) => i); else if (b.length === 1) a.forEach(n => (n.to = [0])); else { a.forEach((n, i) => { const c = Math.round(i / (a.length - 1) * (b.length - 1)); n.to = [c]; const e = c + (roll(t, 2) ? 1 : -1); if (b[e] && roll(t, 3)) n.to.push(e); n.to.sort(); }); for (let i = 1; i < a.length; i++) { const lo = Math.max(...a[i - 1].to); a[i].to = a[i].to.filter(q => q >= lo); if (!a[i].to.length) a[i].to = [lo]; } b.forEach((_, j) => { if (!a.some(n => n.to.includes(j))) { const i = Math.round(j / (b.length - 1) * (a.length - 1)); a[i].to.push(j); a[i].to.sort(); } }); } }
+  t.row = -1; t.here = null;
+}
+export const options = t => t.row < 0 ? t.map[0].map((_, i) => i) : t.row + 1 < t.map.length ? t.map[t.row][t.here].to : [];
+export const room = t => t.row >= 0 ? t.map[t.row][t.here] : null;
+export const maxHp = d => loadout(d).max;
+export const upright = t => t.party.filter(d => d.hp > 0);
+// Goals give experts something to play for besides winning
+export const GOALS = {
+  swift: { text: 'Win within 5 rounds', scrap: 3, met: (B) => B.round <= 5 }, whole: { text: 'Nobody goes down', scrap: 3, met: B => B.units.filter(u => u.side === 0).every(u => u.hp > 0) },
+  shove: { text: 'Drop a creature down a pit', scrap: 3, met: B => B.sunk > 0 }, keep: { text: 'Leave a crate or keg standing', scrap: 3, met: B => B.units.some(u => u.side === 2 && u.hp > 0 && (u.k === 'crate' || u.k === 'keg')) },
+};
+export function enter(t, i) {
+  if (t.stage || !options(t).includes(i)) return false; t.row++; t.here = i; const n = room(t); n.been = true;
+  if (n.kind === 'event') { const L = Object.keys(EVENTS).filter(k => !t.seenEvents.includes(k) && (EVENTS[k].area === undefined || EVENTS[k].area === t.area) && (!EVENTS[k].if || EVENTS[k].if(t))); const k = L[roll(t, L.length)]; t.seenEvents.push(k); t.stage = { kind: 'event', id: k }; }
+  else if (n.kind === 'trader') { t.stage = { kind: 'trader', stock: stock(t, 4), used: false }; } else if (n.kind === 'camp') t.stage = { kind: 'camp', left: 2 }; else { const L = LAYOUTS[n.fight[0]], G = Object.keys(GOALS).filter(g => (g !== 'shove' || L.g.join('').includes(' ')) && (g !== 'keep' || /[ck]/.test(L.g.join('')))); t.stage = { kind: 'fight', goal: n.kind === 'boss' ? 'whole' : G[roll(t, G.length)] }; } return true;
+}
+function stock(t, n) { const have = new Set([...t.bag, ...t.party.flatMap(d => d.gear)]); return shuffle(t, Object.keys(GEAR).filter(g => !have.has(g))).slice(0, n); }
+const HARD = [['drudge', 'spitter', 'ramhog', 'siltback'], ['furnace_hulk', 'riveter', 'slag_crawler', 'bellows'], ['root_ox', 'thornback', 'grain_crow', 'snarer']];
+export function fightSetup(t) {
+  const n = room(t), L = LAYOUTS[n.fight[0]], D = DEPTHS[t.depth], foes = L.sets[n.fight[1]].slice(), s = (t.seed ^ (t.area * 977 + t.row * 131 + t.here * 17)) >>> 0;
+  if (n.kind === 'hard') foes.push([HARD[t.area][s % 4], 2], [HARD[t.area][(s >> 3) % 4], 3]); if (n.ambush) foes.push([HARD[t.area][s % 4], 2]);
+  if (t.flags.quiet) foes.pop(); if (n.kind === 'boss' && t.area === 3 && t.flags.millhands) foes.pop();
+  const party = upright(t).map(d => { const l = loadout(d); return { k: d.k, skills: l.skills, mods: { ...l.mods, hp: 0 }, hp: Math.min(d.hp, l.max), max: l.max, ref: t.party.indexOf(d) }; });
+  const o = { flip: !!n.flip, foeHp: D.foeHp, foePow: D.foePow, bossHp: D.bossHp + (t.flags.wokeRoot && L.id === 'heartwood' ? 0.2 : 0) - (t.flags.crackedMill && L.id === 'great_wheel' ? 0.15 : 0) }; const S = setUp(L, party, foes, s || 1, o); if (t.flags.dark) S.limit = 11; return S;
+}
+export function fightDone(t, B) {
+  const n = room(t), g = GOALS[t.stage.goal], out = { won: B.over === 'won', goal: false, scrap: 0, gear: [], level: false }; t.fights++;
+  for (const u of B.units) if (u.side === 0 && u.ref !== null) { const d = t.party[u.ref]; d.hp = u.hp; if (u.hp <= 0) { t.falls++; d.wound = Math.min(4, d.wound + 1); d.hp = 0; } }
+  if (!out.won) { t.over = 'lost'; t.stage = null; return out; } delete t.flags.quiet; delete t.flags.dark;
+  t.wins++; out.scrap = n.kind === 'hard' ? 7 : n.kind === 'boss' ? 8 : 4; if (g.met(B)) { out.goal = true; out.scrap += g.scrap; } if (n.kind === 'hard' || n.kind === 'boss') { out.gear = stock(t, 1); t.bag.push(...out.gear); } t.scrap += out.scrap;
+  for (const d of t.party) { const m = maxHp(d); d.hp = Math.min(m, d.hp <= 0 ? Math.ceil(m * 0.35) : d.hp + 2); }
+  if (LEVEL_AT.includes(t.wins)) { out.level = true; t.points++; } t.stage = { kind: 'spoils', out };
+  if (n.kind === 'boss') { t.log.push(`Beat ${KIND[LAYOUTS[n.fight[0]].sets[0][0]].name}.`); for (const d of t.party) d.hp = Math.min(maxHp(d), d.hp + Math.ceil(maxHp(d) * 0.4)); if (t.area === 3) t.stage = { kind: 'ending', out }; }
+  return out;
+}
+// Leaving a room. After a boss the party goes down a level.
+export function leave(t) { const n = room(t); if (t.stage?.kind === 'ending') return; t.stage = null; if (n?.kind === 'boss' && t.area < 3) { t.area++; chart(t); } }
+export const canLearn = d => t => d.learned.length < t.points;
+export function learn(t, i, c) { const d = t.party[i]; if (d.learned.length >= t.points || d.learned.length >= 4 || (c !== 0 && c !== 1)) return false; const a = maxHp(d); d.learned.push(c); d.hp = Math.max(1, d.hp + maxHp(d) - a); return true; }
+export function wear(t, i, g) { const d = t.party[i], b = t.bag.indexOf(g); if (b < 0 || d.gear.length >= 2) return false; const a = maxHp(d); t.bag.splice(b, 1); d.gear.push(g); d.hp = Math.min(maxHp(d), d.hp + Math.max(0, maxHp(d) - a)); return true; }
+export function remove(t, i, g) { const d = t.party[i], b = d.gear.indexOf(g); if (b < 0) return false; d.gear.splice(b, 1); t.bag.push(g); d.hp = Math.max(1, Math.min(d.hp, maxHp(d))); return true; }
+export function buy(t, g) { const s = t.stage; if (s?.kind !== 'trader') return false; if (g === 'salve') { if (t.scrap < 4) return false; t.scrap -= 4; t.salve++; return true; } const i = s.stock.indexOf(g); if (i < 0 || t.scrap < GEAR[g].price) return false; t.scrap -= GEAR[g].price; s.stock.splice(i, 1); t.bag.push(g); return true; }
+export function sell(t, g) { const i = t.bag.indexOf(g); if (t.stage?.kind !== 'trader' || i < 0) return false; t.bag.splice(i, 1); t.scrap += Math.ceil(GEAR[g].price / 2); return true; }
+export function useSalve(t, i) { const d = t.party[i]; if (!t.salve || d.hp >= maxHp(d)) return false; t.salve--; d.hp = Math.min(maxHp(d), d.hp + 6); return true; }
+// Two things can be done at each camp
+export function camp(t, what) { const s = t.stage; if (s?.kind !== 'camp' || s.left < 1) return false; if (what === 'rest') for (const d of t.party) d.hp = Math.min(maxHp(d), d.hp + Math.ceil(maxHp(d) * DEPTHS[t.depth].camp)); else if (what === 'mend') { for (const d of t.party) { d.hp += d.wound; d.wound = 0; } } else if (what === 'forage') t.scrap += 5; else if (what === 'scout') t.flags.quiet = true; else return false; s.left--; (s.did ||= []).push(what); return true; }
+export function answer(t, i) { const s = t.stage; if (s?.kind !== 'event' || s.result) return false; const c = EVENTS[s.id].choices[i]; if (!c || (c.need && !c.need(t))) return false; s.result = c.do(t, n => roll(t, n), { stock: n => stock(t, n), pull: L => pull(t, L) }); s.picked = i; for (const d of t.party) d.hp = Math.max(1, Math.min(maxHp(d), d.hp)); return true; }
+export const ENDINGS = {
+  stop: { name: 'The Quiet', text: 'You drop the anchor pin into the great axle. The wheel groans, bites, and stops. For the first time in ninety years the hill is silent, and the town above sleeps through the night.' },
+  keep: { name: 'New Hands', text: 'You take the Miller\'s coat from its peg. The wheel slows to a walk. Under your hands it grinds flour again, not stone, and the lamps in the town above burn all winter.' },
+  free: { name: 'The Long Way Up', text: 'The millhands you freed pull the wheel apart plank by plank and build a stair from it. It takes until spring. You all walk out together.' },
+};
+export const endings = t => ['stop', 'keep', ...(t.flags.millhands ? ['free'] : [])];
+export function finish(t, id) { if (t.stage?.kind !== 'ending' || !endings(t).includes(id)) return false; t.over = 'won'; t.ending = id; t.stage = null; return true; }
+export const hurtAll = (t, n) => { for (const d of t.party) d.hp = Math.max(1, d.hp - n); };
