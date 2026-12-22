@@ -41,7 +41,7 @@ Health lost per fight, area by area:
 3. **The wall in the granary was the tester's mistake.** The computer player would not finish off a Husk, because it breaks into two weevils. It walked in circles until the mill woke and killed the party. The Hint button used the same thinking. With that fixed, the same rooms cost 4% to 14% of a party's health. Earlier tables (`1-` to `3-`) contain this mistake and make the granary look far worse than it was.
 4. **Then the game was too easy**, with 93% of middling runs finished. Making creatures hit harder hurt careless players and barely touched thoughtful ones. More creatures arriving during a fight did the opposite, so that is how the later areas climb. The first attempt overshot and made a real spike (34% of health lost in the granary); it was taken back down.
 
-5. **Outside testers found what the simulator could not.** Four AI players (Claude Sonnet), each taking a different stretch of the game, used only the screen, a mouse and a keyboard. None played a whole run in one go. They found that the mill waking was missing from the health shown, that a boss took 4 from a pit when its card said 5, that shells blocked falls when the card said they did not, that oil and cut-down walls looked like pits, and that chasing one last creature round a room is a chore. All are fixed. A creature left alone now runs off after two rounds. After the forecast was fixed, about 59 predictions out of 59 came true for the last two testers.
+5. **Outside testers found what the simulator could not.** Five AI players (Claude Sonnet) used only the screen, a mouse and a keyboard. Four took different stretches of the game; the fifth played a whole Standard run from a new save. They found that the mill waking was missing from the health shown, that a boss took 4 from a pit when its card said 5, that shells blocked falls when the card said they did not, that oil and cut-down walls looked like pits, and that chasing one last creature round a room is a chore. All are fixed. A creature left alone now runs off after two rounds. After the forecast was fixed, about 59 predictions out of 59 came true for the last two testers.
 
 ## How long a run takes
 
@@ -84,4 +84,13 @@ There were 16 events and are now 31, and the game remembers what earlier runs me
 ## Not known
 
 - How hard it is for a person. No person has been timed or tested yet.
-- Whether Standard is too forgiving: the computer players find it easier than planned, while the AI testers did not.
+- Whether Standard is too forgiving. The computer players find it easier than planned; the AI testers did not. The one tester who played a whole Standard run won all 11 fights, but it was a much closer thing than the middling computer player's runs:
+
+| | Tester, one run | Middling computer player, 66 runs |
+|---|---|---|
+| Finished | yes | 90.9% |
+| Health lost per fight, areas 1, 2, 3, last | about 27, 53, 53, 72% | 9, 11, 20, 19% |
+| Delvers knocked down in the run | 5 | 1.7 |
+| Rounds per fight | about 10 | 6.7 |
+
+  The tester's figures are read off the screen, and one fight in area 2 is left out because its health was only noted after healing. It used one hint in 10 of its 11 fights and made mistakes it named itself. One run cannot give a win rate, so Standard was not changed.
