@@ -7,9 +7,11 @@ let cv, cx, S = 1, dpr = 1, ox = 0, oy = 0, W = 0, H = 0; const TW = 42, ZH = 21
 export const V = { B: null, g: [], z: [], fire: [], u: new Map(), queue: [], fx: [], pops: [], shake: 0, hover: -1, marks: null, preview: null, sel: 0, area: 0, fast: false, t: 0 };
 let glow = null; const gears = [];
 export function init(canvas, lost, back) { cv = canvas; cx = cv.getContext('2d', { alpha: false }); addEventListener('resize', fit); cv.addEventListener('contextlost', e => { e.preventDefault(); lost(); }); cv.addEventListener('contextrestored', () => { glow = null; kept.clear(); back(); }); fit(); for (let i = 0; i < 7; i++) gears.push({ x: Math.random(), y: Math.random(), r: 90 + Math.random() * 190, n: 9 + (i % 5) * 2, v: (i % 2 ? 1 : -1) * (0.02 + Math.random() * 0.03) }); }
+// A phone held sideways: little height, so the board gets nearly all of it
+export const short = () => innerHeight <= 520 && innerWidth >= 600;
 export function fit() {
-  dpr = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; if (!V.B) return; const phone = W < 760; TH = phone && H > W * 1.4 ? 35 : 23; const bw = (V.B.w + V.B.h) * TW, bh = (V.B.w + V.B.h) * TH + ZH * 3 + 50;
-  const L = phone ? 4 : 190, R = phone ? 4 : 16, top = phone ? 116 : 52, bot = phone ? 206 : Math.max(118, (V.cards || 0) + 6); S = Math.min((W - L - R) / bw, (H - top - bot) / bh, 1.9); ox = L + (W - L - R) / 2 + (V.B.h - V.B.w) * TW * S / 2; oy = top + (H - top - bot - bh * S) / 2 + (ZH * 3 + 50) * S;
+  dpr = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; if (!V.B) return; const phone = W < 760 && !short(); TH = phone && H > W * 1.4 ? 35 : 23; const bw = (V.B.w + V.B.h) * TW, bh = (V.B.w + V.B.h) * TH + ZH * 3 + 50;
+  const L = short() ? 124 : phone ? 4 : 190, R = short() ? 130 : phone ? 4 : 16, top = short() ? 14 : phone ? 116 : 52, bot = short() ? 60 : phone ? 206 : Math.max(118, (V.cards || 0) + 6); S = Math.min((W - L - R) / bw, (H - top - bot) / bh, 1.9); ox = L + (W - L - R) / 2 + (V.B.h - V.B.w) * TW * S / 2; oy = top + (H - top - bot - bh * S) / 2 + (ZH * 3 + 50) * S;
 }
 export function load(B) { V.B = B; V.g = B.g.slice(); V.z = B.z.slice(); V.fire = B.fire.slice(); V.u.clear(); V.queue.length = V.fx.length = V.pops.length = 0; for (const u of B.units) V.u.set(u.id, mk(u)); V.preview = V.marks = V.span = null; fit(); }
 const mk = u => ({ id: u.id, k: u.k, side: u.side, x: u.x, y: u.y, hp: u.hp, max: u.max, up: 0, face: u.side === 1 ? -1 : 1, dead: u.hp <= 0 ? 1 : 0, flash: 0, c: { ...u.c }, guard: u.guard, lean: 0 });
