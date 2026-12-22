@@ -1,0 +1,8 @@
+// Quick look at one fight while building. Usage: node tests/look.mjs
+import { createRequire } from 'node:module'; import fs from 'node:fs'; const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright'); fs.mkdirSync('.shots', { recursive: true });
+const br = await chromium.launch({ args: ['--mute-audio'] }); try { const pg = await br.newPage({ viewport: { width: 1280, height: 720 } }); pg.on('pageerror', e => console.log('ERR', e.stack.slice(0, 500))); pg.on('console', m => m.type() === 'error' && console.log('C', m.text()));
+  await pg.goto('http://localhost:4179/'); await pg.waitForTimeout(400); await pg.screenshot({ path: '.shots/home.png' }); await pg.click('[data-go]'); await pg.waitForTimeout(700); await pg.screenshot({ path: '.shots/f1.png' });
+  await pg.click('[data-a=hint]'); await pg.waitForTimeout(200); await pg.screenshot({ path: '.shots/f2.png' });
+  await pg.evaluate(async () => { const P = await import('./src/rules/pilot.js'), f = __dt.fight; const wait = () => new Promise(r => { const q = () => __dt.board.busy() ? setTimeout(q, 40) : r(); q(); }); for (let k = 0; k < 3; k++) { const s = P.bestStep(f.F.B, 2, Math.random, 1); if (!s) break; f.choose(s.id); if (s.move >= 0) f.moveTo(s.move); await wait(); f.choose(s.id); if (s.skill) { f.arm(s.skill); __dt.V.hover = s.t; f.refresh(); if (k === 1) return; f.useSkill(s.t, s.t2); } await wait(); } }); await pg.waitForTimeout(100); await pg.screenshot({ path: '.shots/f3.png' });
+  await pg.keyboard.press('Escape'); await pg.keyboard.press('e'); await pg.waitForTimeout(700); await pg.screenshot({ path: '.shots/f4.png' }); await pg.waitForTimeout(3500); await pg.screenshot({ path: '.shots/f5.png' });
+} finally { await br.close(); }
