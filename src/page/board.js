@@ -2,12 +2,12 @@
 import { GROUND as T, KIND, SKILLS } from '../rules/data.js';
 import { planTiles, lineTiles, unitAt, at } from '../rules/battle.js';
 import { figure } from './figures.js';
-let cv, cx, S = 1, dpr = 1, ox = 0, oy = 0, W = 0, H = 0; const TW = 42, TH = 23, ZH = 21;
+let cv, cx, S = 1, dpr = 1, ox = 0, oy = 0, W = 0, H = 0; const TW = 42, ZH = 21; let TH = 23;
 export const V = { B: null, g: [], z: [], fire: [], u: new Map(), queue: [], fx: [], pops: [], shake: 0, hover: -1, marks: null, preview: null, sel: 0, area: 0, fast: false, t: 0 };
 let glow = null; const gears = [];
 export function init(canvas, lost, back) { cv = canvas; cx = cv.getContext('2d', { alpha: false }); addEventListener('resize', fit); cv.addEventListener('contextlost', e => { e.preventDefault(); lost(); }); cv.addEventListener('contextrestored', () => { glow = null; back(); }); fit(); for (let i = 0; i < 7; i++) gears.push({ x: Math.random(), y: Math.random(), r: 90 + Math.random() * 190, n: 9 + (i % 5) * 2, v: (i % 2 ? 1 : -1) * (0.02 + Math.random() * 0.03) }); }
 export function fit() {
-  dpr = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; if (!V.B) return; const phone = W < 760, bw = (V.B.w + V.B.h) * TW, bh = (V.B.w + V.B.h) * TH + ZH * 3 + 50;
+  dpr = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; if (!V.B) return; const phone = W < 760; TH = phone && H > W * 1.4 ? 35 : 23; const bw = (V.B.w + V.B.h) * TW, bh = (V.B.w + V.B.h) * TH + ZH * 3 + 50;
   const L = phone ? 4 : 190, R = phone ? 4 : 16, top = phone ? 116 : 52, bot = phone ? 206 : 118; S = Math.min((W - L - R) / bw, (H - top - bot) / bh, 1.9); ox = L + (W - L - R) / 2 + (V.B.h - V.B.w) * TW * S / 2; oy = top + (H - top - bot - bh * S) / 2 + (ZH * 3 + 50) * S;
 }
 export function load(B) { V.B = B; V.g = B.g.slice(); V.z = B.z.slice(); V.fire = B.fire.slice(); V.u.clear(); V.queue.length = V.fx.length = V.pops.length = 0; for (const u of B.units) V.u.set(u.id, mk(u)); V.preview = V.marks = null; fit(); }
@@ -63,7 +63,7 @@ export function draw() {
   const B = V.B; cx.setTransform(dpr, 0, 0, dpr, 0, 0); const P = PAL[V.area] || PAL[0]; cx.fillStyle = P.back; cx.fillRect(0, 0, W, H);
   cx.fillStyle = P.gear; for (const g of gears) { cx.save(); cx.translate(g.x * W, g.y * H); cx.rotate(V.t * g.v); cx.beginPath(); for (let i = 0; i < g.n * 4; i++) { const a = i / (g.n * 4) * 6.283, r = i % 4 < 2 ? g.r : g.r * 0.87; cx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } cx.closePath(); cx.moveTo(g.r * 0.62, 0); cx.arc(0, 0, g.r * 0.62, 0, 6.283, true); cx.fill(); for (let i = 0; i < 3; i++) { cx.rotate(1.047); cx.fillRect(-g.r * 0.7, -g.r * 0.06, g.r * 1.4, g.r * 0.12); } cx.restore(); }
   if (!glow || glow.area !== V.area) { const q = P.lamp.join(','); glow = document.createElement('canvas'); glow.area = V.area; glow.width = glow.height = 256; const c = glow.getContext('2d'), g = c.createRadialGradient(128, 128, 4, 128, 128, 128); g.addColorStop(0, `rgba(${q},.42)`); g.addColorStop(0.5, `rgba(${q},.12)`); g.addColorStop(1, `rgba(${q},0)`); c.fillStyle = g; c.fillRect(0, 0, 256, 256); }
-  const R = Math.max(W, H) * 0.62; cx.drawImage(glow, W / 2 - R, H * 0.5 - R, R * 2, R * 2); if (!B) return;
+  const R = Math.max(W, H) * 0.62; cx.drawImage(glow, W / 2 - R, H * 0.5 - R, R * 2, R * 2); if (!B) { if (V.scene) scene(P); return; }
   cx.save(); cx.translate(ox + (Math.random() - 0.5) * V.shake, oy + (Math.random() - 0.5) * V.shake); cx.scale(S, S);
   const danger = new Map(), M = V.marks, fc = V.forecast; if (!busy()) for (const u of B.units) if (u.side === 1 && u.plan && u.hp > 0 && !u.c.frozen && !u.c.stunned) { for (const pl of [u.plan, u.plan.more]) if (pl) for (const i of planTiles(B, u, pl)) { const f = SKILLS[pl.skill].fx, d = danger.get(i) || { n: 0, heal: false, hot: false }; if (f.heal || f.drive || f.spawn) d.heal = true; else d.n += f.hit || 0; if (u.id === V.focus) d.hot = true; danger.set(i, d); } }
   if (B.line && !busy()) for (const i of lineTiles(B)) { const d = danger.get(i) || { n: 0 }; d.n += B.grind; d.wheel = true; danger.set(i, d); }
@@ -108,4 +108,14 @@ function piece(u, B, fc) {
     if (u.side === 1 && real?.plan && !busy()) { const n = B.units.filter(q => q.side === 1 && q.hp > 0 && q.plan).indexOf(real) + 1; cx.fillStyle = '#ff4b3e'; cx.strokeStyle = '#1b0f0e'; cx.lineWidth = 2; cx.beginPath(); cx.arc(x0 - 11, y + 2, 8, 0, 7); cx.fill(); cx.stroke(); cx.fillStyle = '#fff'; cx.font = '800 12px system-ui'; cx.textAlign = 'center'; cx.fillText(n, x0 - 11, y + 6.5); }
     if (u.c.marked) { cx.fillStyle = '#ff6a8a'; cx.beginPath(); cx.moveTo(0, y - 6); cx.lineTo(-6, y - 16); cx.lineTo(6, y - 16); cx.fill(); } if (after !== undefined && after <= 0 && u.hp > 0) { cx.font = '800 15px system-ui'; cx.textAlign = 'center'; cx.fillStyle = u.side ? '#ffe6a0' : '#ff6a5a'; cx.strokeStyle = '#1b0f0e'; cx.lineWidth = 4; cx.strokeText(u.side ? 'Falls' : 'In danger', 0, y - 8); cx.fillText(u.side ? 'Falls' : 'In danger', 0, y - 8); } }
   cx.restore();
+}
+
+// Behind the menus: the party on a ledge over the works, with whatever waits in this room.
+function scene(P) {
+  const q = V.scene, k = Math.min(W / 1000, H / 640) * (W < 760 ? 1.3 : 1), y = H * (W < 760 ? 0.97 : 0.9), x0 = W < 760 ? W * 0.5 : W * 0.76; if (W < 760 && !q.phone) return; const pc = (x, a, f, n) => { cx.save(); cx.translate(x, y + a); cx.scale(2.5 * k * n, 2.5 * k * n); cx.fillStyle = 'rgba(0,0,0,.45)'; cx.beginPath(); cx.ellipse(0, 3, 22, 7, 0, 0, 7); cx.fill(); cx.translate(0, Math.sin(V.t * 1.8 + x) * 0.7); figure(cx, f, { face: x > x0 && !q.look ? -1 : 1 }); cx.restore(); };
+  // the great wheel, half sunk, turning
+  const wr = 330 * k, wx = x0 + 60 * k, wy = y - 190 * k; cx.save(); cx.translate(wx, wy); cx.rotate(V.t * 0.05); cx.strokeStyle = P.l; cx.lineWidth = 26 * k; cx.beginPath(); cx.arc(0, 0, wr, 0, 7); cx.stroke(); cx.lineWidth = 9 * k; cx.beginPath(); cx.arc(0, 0, wr * 0.8, 0, 7); cx.stroke(); cx.fillStyle = P.r; for (let i = 0; i < 12; i++) { cx.rotate(Math.PI / 6); cx.fillRect(-7 * k, 0, 14 * k, wr); cx.fillRect(-26 * k, wr - 6 * k, 52 * k, 34 * k); } cx.fillStyle = P.l; cx.beginPath(); cx.arc(0, 0, 46 * k, 0, 7); cx.fill(); cx.restore();
+  const g = cx.createLinearGradient(0, y - 40 * k, 0, H); g.addColorStop(0, P.top); g.addColorStop(0.04, P.l); g.addColorStop(1, P.back); cx.fillStyle = g; cx.beginPath(); cx.moveTo(x0 - 330 * k, y - 4 * k); for (let i = 0; i <= 12; i++) cx.lineTo(x0 + (-330 + i * 60) * k, y + (i % 3 - 1) * 5 * k); cx.lineTo(W + 40, H + 60); cx.lineTo(x0 - 390 * k, H + 60); cx.fill();
+  const R = 230 * k * (1 + Math.sin(V.t * 5) * 0.015); if (q.fire) { cx.drawImage(glow, x0 - R * 1.5, y - 60 * k - R * 1.5, R * 3, R * 3); for (let i = 0; i < 5; i++) { const X = x0 + (i - 2) * 13 * k, h = (44 + Math.sin(V.t * 8 + i * 2) * 12 - Math.abs(i - 2) * 9) * k; cx.fillStyle = i % 2 ? '#ffce5c' : '#ff7f32'; cx.beginPath(); cx.moveTo(X - 13 * k, y + 8 * k); cx.quadraticCurveTo(X - 13 * k, y - h * 0.5, X, y - h); cx.quadraticCurveTo(X + 14 * k, y - h * 0.4, X + 13 * k, y + 8 * k); cx.fill(); } }
+  const n = q.party.length, gap = q.fire ? 92 : 74; q.party.forEach((f, i) => { const o = (i - (n - 1) / 2) * gap + (q.fire ? (i < n / 2 ? -34 : 34) : q.guest ? -120 : 0); pc(x0 + o * k, (i % 2) * 14 * k, f, 1); }); if (q.guest) pc(x0 + 190 * k, 6 * k, q.guest, KIND[q.guest].boss ? 1.1 : 1.15);
 }

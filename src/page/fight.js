@@ -14,7 +14,7 @@ export function leave() { F.on = false; F.B = null; V.B = null; ui.innerHTML = '
 function build() {
   const P = F.B.units.filter(u => u.side === 0);
   ui.innerHTML = `<div class="party">${P.map(u => `<button class="mem" data-u="${u.id}"><canvas></canvas><span><b>${KIND[u.k].name}</b><span class="hp"><i></i><u></u></span><small></small></span></button>`).join('')}</div>
-  <div class="top"><span class="t"></span><button data-a="undo">Undo move</button><button data-a="menu">Menu</button></div><div class="info" hidden></div><div class="bar"></div><div class="end"><button data-a="hint">Hint</button><button class="main" data-a="end">End turn</button></div>`;
+  <div class="top"><span class="t"></span><button data-a="undo">Undo</button><button data-a="menu">Menu</button></div><div class="info" hidden></div><div class="bar"></div><div class="end"><button data-a="hint">Hint</button><button class="main" data-a="end">End turn</button></div>`;
   P.forEach((u, i) => portrait(ui.querySelectorAll('.mem canvas')[i], u.k));
 }
 const setText = (e, t) => { if (e.textContent !== t) e.textContent = t; };
@@ -22,7 +22,7 @@ export function refresh() {
   const B = F.B; if (!B || !F.on) return; const mine = B.phase === 'party' && !B.over && !busy();
   const fc = mine ? forecast(B) : null; V.forecast = fc && new Map(living(B, 0).map(u => { const a = byId(fc, u.id); return [u.id, a.hp]; }).filter(([id, hp]) => hp < byId(B, id).hp));
   for (const b of ui.querySelectorAll('.mem')) { const u = byId(B, +b.dataset.u), v = V.u.get(u.id), hp = Math.max(0, busy() ? v?.hp ?? u.hp : u.hp), af = V.forecast?.get(u.id) ?? hp; b.classList.toggle('on', u.id === F.sel); b.classList.toggle('done', u.hp <= 0 || (u.acted && u.moved)); b.querySelector('i').style.width = 100 * Math.min(hp, af) / u.max + '%'; b.querySelector('u').style.width = 100 * Math.max(0, hp - af) / u.max + '%'; setText(b.querySelector('small'), hp <= 0 ? 'Down' : `${hp}/${u.max} ` + (!mine ? '' : u.c.frozen ? 'frozen' : u.moved && u.acted ? 'done' : u.moved ? 'can act' : u.acted ? 'can move' : 'ready')); }
-  const w = B.waves.length ? `, ${B.waves.length} more coming` : ''; setText(ui.querySelector('.top .t'), `${F.title} · round ${B.round}${B.round > B.limit - 3 ? ` (the mill wakes after ${B.limit})` : ''}${w}`);
+  const w = B.waves.length ? `, ${B.waves.length} more coming` : ''; setText(ui.querySelector('.top .t'), `${innerWidth < 760 ? 'Round' : F.title + ' · round'} ${B.round}${B.round > B.limit ? ' (the mill is awake)' : B.round > B.limit - 3 ? ` (the mill wakes after ${B.limit})` : ''}${w}`);
   ui.querySelector('[data-a=undo]').disabled = !mine || !F.undo.length; ui.querySelector('[data-a=end]').disabled = !mine; ui.querySelector('[data-a=hint]').disabled = !mine;
   const left = living(B, 0).filter(u => canAct(u)).length; ui.querySelector('[data-a=end]').classList.toggle('calm', left > 0); bar(mine); aim(); info();
 }
