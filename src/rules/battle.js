@@ -273,7 +273,11 @@ function pursue(B, u, q) {
 function planTarget(B, u, q = u.plan) { if (q.who) { const o = byId(B, q.who); return o && o.hp > 0 ? at(B, o.x, o.y) : -1; } const x = u.x + q.dx, y = u.y + q.dy; return inside(B, x, y) && !isWall(B, at(B, x, y)) ? at(B, x, y) : -1; }
 export function endTurn(B) { if (B.over || B.phase !== 'party') return; resolve(B); if (!B.over) renew(B); }
 // Copy of the fight after the enemies have done what they are showing. Used for the damage forecast and by the computer player.
-export function forecast(B) { const F = clone(B); if (!F.over) resolve(F); return F; }
+export function forecast(B) { const F = clone(B); if (!F.over) resolve(F); if (!F.over && !(F.alone >= ALONE)) mill(F, F.round + 1); return F; }
+// The same, carried through to the start of the party's next turn, with everything that happens in between. This is what the screen shows.
+export function foresee(B) { const F = clone(B); if (!F.over && F.phase === 'party') { resolve(F); if (!F.over) renew(F); } return F; }
+// The mill wakes: after the limit, everyone in the party takes rising damage, so no fight can stall forever.
+function mill(B, round) { if (round <= B.limit) return; say(B, { k: 'mill' }); for (const u of living(B, 0)) harm(B, u, round - B.limit, 'mill'); check(B); }
 function resolve(B) {
   B.phase = 'foes'; for (const u of living(B, 0)) { delete u.c.frozen; delete u.c.stunned; delete u.c.rooted; }
   for (const u of B.units.slice()) { if (u.side !== 1 || u.hp <= 0 || !u.plan) continue; if (u.c.frozen || u.c.stunned) { say(B, { k: 'lost', id: u.id }); continue; } const p = u.plan; for (const q of [p, p.more]) { if (!q || u.hp <= 0) continue; const t = q.who ? pursue(B, u, q) : planTarget(B, u, q); if (t >= 0) use(B, u, q.skill, t); else if (q.who) say(B, { k: 'miss', id: u.id, who: q.who }); check(B); if (B.over) return; } u.plan = null; delete u.c.driven; }
@@ -291,8 +295,7 @@ function renew(B) {
   B.round++;
   const last = living(B, 1); B.alone = last.length === 1 && !B.waves.length && !last[0].boss ? (B.alone || 0) + 1 : 0;
   if (B.alone > ALONE) { say(B, { k: 'flee', id: last[0].id }); last[0].hp = 0; last[0].plan = null; last[0].fled = true; check(B); return; }
-  // The mill wakes: after the limit, everyone in the party takes rising damage, so no fight can stall forever.
-  if (B.round > B.limit) { say(B, { k: 'mill' }); for (const u of living(B, 0)) harm(B, u, B.round - B.limit, 'mill'); check(B); if (B.over) return; }
+  mill(B, B.round); if (B.over) return;
   // reinforcements climb in where they were marked; anything standing there makes them come up beside it
   for (const q of B.waves.filter(q => q.round <= B.round)) { const i = freeNear(B, q.x, q.y); if (i < 0) continue; const n = add(B, { k: q.k, side: 1, x: i % B.w, y: (i / B.w) | 0, dir: 1, mods: q.mods }); say(B, { k: 'arrive', id: n.id }); }
   B.waves = B.waves.filter(q => q.round > B.round);
