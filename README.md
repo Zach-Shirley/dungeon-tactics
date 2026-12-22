@@ -1,0 +1,26 @@
+# Dungeon Tactics
+
+A turn-based party dungeon crawl for the browser. Pick four of eight delvers, go down through a buried mill that is still turning, and win fights by putting creatures where they do not want to be.
+
+**Play:** https://zach-shirley.github.io/dungeon-tactics/
+
+- **No dice.** Creatures show their next attack before you move. What the preview says is what happens.
+- **The room is the weapon.** Four heights, pits, water that carries shocks and freezes, oil, ice, brambles, molten metal, moving belts, powder kegs.
+- **Eight delvers**, each with three skills, four steps of learning with two choices each, and two pieces of gear.
+- **One expedition is three areas and a last fight:** 19 hand-made boards, 32 kinds of creature including four bosses, events that are remembered later, and three endings. The route is different every time.
+- Mouse, touch or keyboard. Undo moves until somebody acts. Saves in your browser at every step, in the middle of a fight too.
+
+## Run it
+
+No build step and nothing to install.
+
+```
+node tools/serve.mjs      # http://localhost:4179
+node --test "tests/*.test.mjs"
+```
+
+`tests/browser.mjs` plays in a real browser and needs Playwright. `tools/batch.sh` plays hundreds of whole expeditions with a computer player; what that found and what changed is in [BALANCE.md](BALANCE.md). The rules in `src/rules` never touch the page, so the tests, the simulator, the on-screen previews and the game all run the same code.
+
+## Rights
+
+All rights reserved; source is public to read. All art is drawn in code and all sound is generated in the browser.
