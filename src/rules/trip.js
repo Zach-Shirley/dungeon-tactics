@@ -39,12 +39,12 @@ export function enter(t, i) {
 }
 function stock(t, n) { const have = new Set([...t.bag, ...t.party.flatMap(d => d.gear)]); return shuffle(t, Object.keys(GEAR).filter(g => !have.has(g))).slice(0, n); }
 // Creatures toughen with depth: extra health and extra damage by area
-export const GROW = { hp: [0, 1, 1, 1], pow: [0, 1, 1, 1], boss: [0, 0.1, 0.2, 0.25] };
+export const GROW = { hp: [0, 1, 1, 1], pow: [0, 1, 1, 1], boss: [0, 0.2, 0.2, 0.4] };
 const LATE = [['cellar_rat', 'spitter', 'ramhog', 'cable_eel'], ['clinker', 'bellows', 'riveter', 'slag_crawler'], ['weevil', 'grain_crow', 'husk', 'snarer']];
 const HARD = [['drudge', 'spitter', 'ramhog', 'siltback'], ['furnace_hulk', 'riveter', 'slag_crawler', 'bellows'], ['root_ox', 'thornback', 'grain_crow', 'snarer']];
 export function fightSetup(t) {
   const n = room(t), L = LAYOUTS[n.fight[0]], D = DEPTHS[t.depth], foes = L.sets[n.fight[1]].slice(), s = (t.seed ^ (t.area * 977 + t.row * 131 + t.here * 17)) >>> 0;
-  if (n.kind !== 'boss' && t.wins > 0) foes.push([LATE[t.area][(s >> 5) % 4], 3]); if (n.kind === 'hard') foes.push([HARD[t.area][s % 4], 2], [HARD[t.area][(s >> 3) % 4], 3]); if (n.ambush) foes.push([HARD[t.area][s % 4], 2]);
+  if (n.kind !== 'boss' && t.wins > 0) { foes.push([LATE[t.area][(s >> 5) % 4], 3]); if (t.area === 1) foes.push([LATE[1][(s >> 7) % 4], 2]); } if (n.kind === 'hard') foes.push([HARD[t.area][s % 4], 2], [HARD[t.area][(s >> 3) % 4], 3]); if (n.ambush) foes.push([HARD[t.area][s % 4], 2]);
   if (!t.wins) foes.length = 4;   // the first room is a gentle one
   if (t.flags.quiet) foes.pop(); if (n.kind === 'boss' && t.area === 3 && t.flags.millhands) foes.pop();
   const party = upright(t).map(d => { const l = loadout(d); return { k: d.k, skills: l.skills, mods: { ...l.mods, hp: 0 }, hp: Math.min(d.hp, l.max), max: l.max, ref: t.party.indexOf(d) }; });
