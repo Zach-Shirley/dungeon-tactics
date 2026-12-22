@@ -80,7 +80,7 @@ export function harm(B, u, n, why, by) {
   const direct = why === 'hit' || why === 'shock';
   if (direct && u.c.marked) { n += 2; delete u.c.marked; }
   if (direct && u.c.frozen) { n += 1; delete u.c.frozen; }
-  if (u.guard > 0 && why !== 'burn') { const g = Math.min(u.guard, n); u.guard -= g; n -= g; if (g) say(B, { k: 'guard', id: u.id, n: g }); }
+  if (u.guard > 0 && !['burn', 'pit', 'fall'].includes(why)) { const g = Math.min(u.guard, n); u.guard -= g; n -= g; if (g) say(B, { k: 'guard', id: u.id, n: g }); }
   n = Math.min(n, u.hp); u.hp -= n;
   say(B, { k: 'harm', id: u.id, n, why, x: u.x, y: u.y });
   if (direct && by && by !== u && by.hp > 0 && (KIND[u.k].thorns || u.mods.thorns) && Math.abs(by.x - u.x) + Math.abs(by.y - u.y) === 1) harm(B, by, 1, 'thorn');
@@ -206,7 +206,7 @@ export function use(B, u, id, i, i2 = -1) {
   if (s.cd) u.cd[id] = s.cd + 1;
   say(B, { k: 'use', id: u.id, skill: id, i, tiles });
   const kind = s.area.split(':')[0];
-  if (kind === 'toss') { const o = unitAt(B, x, y); if (!o || i2 < 0) return; const from = B.z[i]; o.x = i2 % B.w; o.y = (i2 / B.w) | 0; say(B, { k: 'fly', id: o.id, x: o.x, y: o.y }); if (B.g[i2] === T.pit) { o.x = x; o.y = y; if (o.side === 1 && !o.boss) { o.hp = 0; o.plan = null; o.fell = true; B.sunk++; say(B, { k: 'pit', id: o.id, x: i2 % B.w, y: (i2 / B.w) | 0 }); say(B, { k: 'die', id: o.id, x: i2 % B.w, y: (i2 / B.w) | 0 }); } else harm(B, o, 4, 'pit', u); return; } if (o.side !== u.side) harm(B, o, f.hit + power(B, u, o), 'hit', u); const drop = from - B.z[i2]; if (drop > 1) harm(B, o, drop, 'fall', u); touch(B, o, i2, true); return; }
+  if (kind === 'toss') { const o = unitAt(B, x, y); if (!o || i2 < 0) return; const from = B.z[i]; o.x = i2 % B.w; o.y = (i2 / B.w) | 0; say(B, { k: 'fly', id: o.id, x: o.x, y: o.y }); if (B.g[i2] === T.pit) { o.x = x; o.y = y; if (o.side === 1 && !o.boss) { o.hp = 0; o.plan = null; o.fell = true; B.sunk++; say(B, { k: 'pit', id: o.id, x: i2 % B.w, y: (i2 / B.w) | 0 }); say(B, { k: 'die', id: o.id, x: i2 % B.w, y: (i2 / B.w) | 0 }); } else harm(B, o, o.boss ? 5 : 4, 'pit', u); return; } if (o.side !== u.side) harm(B, o, f.hit + power(B, u, o), 'hit', u); const drop = from - B.z[i2]; if (drop > 1) harm(B, o, drop, 'fall', u); touch(B, o, i2, true); return; }
   if (kind === 'leap') { u.x = x; u.y = y; say(B, { k: 'fly', id: u.id, x, y }); touch(B, u, i, true); for (const [a, b] of DIRS) { const o = unitAt(B, x + a, y + b); if (o && o.side !== u.side) harm(B, o, f.hit + power(B, u, o), 'hit', u); } return; }
   if (kind === 'charge') { let last = null; for (const j of tiles) { if (unitAt(B, j % B.w, (j / B.w) | 0)) { last = j; break; } u.x = j % B.w; u.y = (j / B.w) | 0; say(B, { k: 'slide', id: u.id, x: u.x, y: u.y }); touch(B, u, j, false); if (u.hp <= 0) return; } touch(B, u, at(B, u.x, u.y), true); if (last !== null) { const o = unitAt(B, last % B.w, (last / B.w) | 0); harm(B, o, f.hit + power(B, u, o), 'hit', u); shove(B, o, d0, f.push + (u.mods.push || 0), u); } return; }
   if (f.spawn) { if (unitAt(B, x, y) || B.g[i] === T.pit || B.g[i] === T.wall) return; const n = add(B, { k: f.spawn, x, y, side: u.side, dir: 1 }); say(B, { k: 'spawn', id: n.id }); return; }
@@ -276,7 +276,7 @@ export function endTurn(B) { if (B.over || B.phase !== 'party') return; resolve(
 export function forecast(B) { const F = clone(B); if (!F.over) resolve(F); return F; }
 function resolve(B) {
   B.phase = 'foes'; for (const u of living(B, 0)) { delete u.c.frozen; delete u.c.stunned; delete u.c.rooted; }
-  for (const u of B.units.slice()) { if (u.side !== 1 || u.hp <= 0 || !u.plan) continue; if (u.c.frozen || u.c.stunned) { say(B, { k: 'lost', id: u.id }); continue; } const p = u.plan; for (const q of [p, p.more]) { if (!q || u.hp <= 0) continue; const t = q.who ? pursue(B, u, q) : planTarget(B, u, q); if (t >= 0) use(B, u, q.skill, t); else if (q.who) say(B, { k: 'miss', id: u.id }); check(B); if (B.over) return; } u.plan = null; delete u.c.driven; }
+  for (const u of B.units.slice()) { if (u.side !== 1 || u.hp <= 0 || !u.plan) continue; if (u.c.frozen || u.c.stunned) { say(B, { k: 'lost', id: u.id }); continue; } const p = u.plan; for (const q of [p, p.more]) { if (!q || u.hp <= 0) continue; const t = q.who ? pursue(B, u, q) : planTarget(B, u, q); if (t >= 0) use(B, u, q.skill, t); else if (q.who) say(B, { k: 'miss', id: u.id, who: q.who }); check(B); if (B.over) return; } u.plan = null; delete u.c.driven; }
   // the wheel's teeth, then moving belts
   if (B.line) { say(B, { k: 'grind', tiles: lineTiles(B) }); for (const i of lineTiles(B)) { const o = unitAt(B, i % B.w, (i / B.w) | 0); if (o && !o.boss) harm(B, o, B.grind, 'grind'); } check(B); if (B.over) return; }
   const rode = new Set(); for (const u of B.units.slice()) { const g = B.g[at(B, u.x, u.y)]; if (u.hp > 0 && g >= T.east && !u.fly && !rode.has(u.id)) { rode.add(u.id); const d = DIRS[g - T.east]; if (!unitAt(B, u.x + d[0], u.y + d[1])) shove(B, u, d, u.heavy ? 2 : 1); } } check(B); if (B.over) return;

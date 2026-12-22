@@ -21,7 +21,7 @@ const setText = (e, t) => { if (e.textContent !== t) e.textContent = t; };
 export function refresh() {
   const B = F.B; if (!B || !F.on) return; const mine = B.phase === 'party' && !B.over && !busy();
   const fc = mine ? forecast(B) : null; V.forecast = fc && new Map(living(B, 0).map(u => { const a = byId(fc, u.id); return [u.id, a.hp]; }).filter(([id, hp]) => hp < byId(B, id).hp));
-  for (const b of ui.querySelectorAll('.mem')) { const u = byId(B, +b.dataset.u), v = V.u.get(u.id), hp = Math.max(0, busy() ? v?.hp ?? u.hp : u.hp), af = V.forecast?.get(u.id) ?? hp; b.classList.toggle('on', u.id === F.sel); b.classList.toggle('done', u.hp <= 0 || (u.acted && u.moved)); b.querySelector('i').style.width = 100 * Math.min(hp, af) / u.max + '%'; b.querySelector('u').style.width = 100 * Math.max(0, hp - af) / u.max + '%'; setText(b.querySelector('small'), hp <= 0 ? 'Down' : `${hp}/${u.max} ` + (!mine ? '' : u.c.frozen ? 'frozen' : u.moved && u.acted ? 'done' : u.moved ? 'can act' : u.acted ? 'can move' : 'ready')); }
+  for (const b of ui.querySelectorAll('.mem')) { const u = byId(B, +b.dataset.u), v = V.u.get(u.id), hp = Math.max(0, busy() ? v?.hp ?? u.hp : u.hp), af = V.forecast?.get(u.id) ?? hp; b.classList.toggle('on', u.id === F.sel); b.classList.toggle('done', u.hp <= 0 || (u.acted && u.moved)); b.querySelector('i').style.width = 100 * Math.min(hp, af) / u.max + '%'; b.querySelector('u').style.width = 100 * Math.max(0, hp - af) / u.max + '%'; setText(b.querySelector('small'), hp <= 0 ? 'Down' : (mine && af < hp ? `${hp} → ${Math.max(0, af)} of ${u.max} ` : `${hp}/${u.max} `) + (!mine ? '' : u.c.frozen ? 'frozen' : u.moved && u.acted ? 'done' : u.moved ? 'can act' : u.acted ? 'can move' : 'ready')); }
   const w = B.waves.length ? `, ${B.waves.length} more coming` : ''; setText(ui.querySelector('.top .t'), `${innerWidth < 760 ? 'Round' : F.title + ' · round'} ${B.round}${B.round > B.limit ? ' (the mill is awake)' : B.round > B.limit - 3 ? ` (the mill wakes after ${B.limit})` : ''}${w}`);
   ui.querySelector('[data-a=undo]').disabled = !mine || !F.undo.length; ui.querySelector('[data-a=end]').disabled = !mine; ui.querySelector('[data-a=hint]').disabled = !mine;
   const left = living(B, 0).filter(u => canAct(u)).length; ui.querySelector('[data-a=end]').classList.toggle('calm', left > 0); setText(ui.querySelector('[data-a=end]'), mine && left ? `End turn (${left} can act)` : 'End turn'); bar(mine); aim(); info();
@@ -31,20 +31,22 @@ function bar(mine) {
   if (el.dataset.u !== String(u.id) + u.skills + F.B.round + u.hp + !!u.c.driven) { el.dataset.u = String(u.id) + u.skills + F.B.round + u.hp + !!u.c.driven; el.innerHTML = u.skills.map((s, i) => `<button class="sk" data-s="${s}"><b>${SKILLS[s].name}</b><em></em><span>${tell(F.B, u, s)}</span></button>`).join(''); }
   for (const b of el.children) { const s = b.dataset.s, cd = u.cd[s] || 0; b.disabled = !mine || !canAct(u) || cd > 0; b.classList.toggle('on', F.skill === s); setText(b.querySelector('em'), (cd > 90 ? 'Used up' : cd > 0 ? `Back in round ${F.B.round + cd}` : SKILLS[s].cd > 90 ? 'Once a fight' : SKILLS[s].cd ? `Every ${SKILLS[s].cd + 1} rounds` : 'Every round') + span(SKILLS[s], u)); }
 }
-const span = (s, u) => { const a = s.range[0], b = s.range[1] + (s.range[1] > 1 && u.mods.reach || 0); return s.aim === 'self' ? s.area === 'one' ? ' · yourself' : ' · around you' : s.area.startsWith('line') || s.area === 'cone' || s.area === 'sweep' ? ' · from beside you' : b === 1 ? ' · beside you' : ` · reach ${a > 1 ? a + '–' : ''}${b}`; };
+const span = (s, u) => { const a = s.range[0], b = s.range[1] + (s.range[1] > 1 && u.mods.reach || 0); return s.aim === 'self' ? s.area === 'one' ? '\nYourself' : '\nAround you' : s.area.startsWith('line') || s.area === 'cone' || s.area === 'sweep' ? '\nFrom beside you' : b === 1 ? '\nBeside you' : `\nReach ${a > 1 ? a + '–' : ''}${b}`; };
 // What a creature's shown attack will really do to the person it is aimed at, height included
 const real = (B, u, q) => { const o = q.who && byId(B, q.who), i = o ? at(B, o.x, o.y) : -1; return o?.hp > 0 && SKILLS[q.skill].fx.hit && SKILLS[q.skill].range[1] > 1 ? blow(B, u, SKILLS[q.skill].fx, i, o) : null; }, aimed = (B, u, q) => q.who && byId(B, q.who)?.hp > 0 ? ` At your ${KIND[byId(B, q.who).k].name}.` : '';
 function aim() {
   const B = F.B, u = byId(B, F.sel); V.sel = F.sel; V.marks = V.preview = null; if (!u || busy() || B.over || B.phase !== 'party') return;
-  if (F.skill) { const t = F.first >= 0 ? tossSpots(B, u, F.skill) : targets(B, u, F.skill); V.marks = { tiles: new Set(t), color: '#ffcf6a' }; const h = F.armed >= 0 ? F.armed : V.hover; if (V.marks.tiles.has(h)) preview(u, h); }
+  if (F.skill) { const t = F.first >= 0 ? tossSpots(B, u, F.skill) : targets(B, u, F.skill); V.marks = { tiles: new Set(t), color: '#ffcf6a' }; const h = toward(u, F.armed >= 0 ? F.armed : V.hover); if (V.marks.tiles.has(h)) preview(u, h); }
   else if (canMove(u)) V.marks = { tiles: new Set([...reach(B, u)].filter(([i, r]) => !r.pass && i !== at(B, u.x, u.y)).map(([i]) => i)), color: '#7fc8ff', move: true };
 }
+// A skill that only needs a direction also accepts a click on anything along it
+function toward(u, i) { const M = V.marks?.tiles; if (!M || M.has(i) || i < 0 || !F.skill || SKILLS[F.skill].aim !== 'dir') return i; return [...M].find(t => shape(F.B, u, F.skill, t).includes(i)) ?? i; }
 function preview(u, i) {
   const B = F.B, s = SKILLS[F.skill]; if (s.area === 'toss' && F.first < 0) { V.preview = { tiles: [i] }; return; }
   const C = clone(B); if (!doSkill(C, u.id, F.skill, F.first >= 0 ? F.first : i, F.first >= 0 ? i : -1)) return;
-  let freed = ''; const hp = new Map(), arrows = []; const after = C.over ? C : forecast(C);
-  for (const o of B.units) { if (o.hp <= 0) continue; const c = byId(C, o.id), e = o.side === 0 ? byId(after, o.id) : c; if (e.hp !== o.hp) hp.set(o.id, e.hp); else if (o.side === 0) hp.set(o.id, o.hp); if (c.x !== o.x || c.y !== o.y || c.fell) arrows.push([o.x, o.y, c.x, c.y, c.fell]); if (o.side === 1 && o.c.frozen && !c.c.frozen && c.hp > 0 && o.plan) freed = KIND[o.k].name; }
-  V.preview = { tiles: F.first >= 0 ? [i] : shape(B, u, F.skill, i), hp, arrows, freed };
+  let freed = ''; const fell = new Set(), hp = new Map(), arrows = []; const after = C.over ? C : forecast(C);
+  for (const o of B.units) { if (o.hp <= 0) continue; const c = byId(C, o.id), e = o.side === 0 ? byId(after, o.id) : c; if (e.hp !== o.hp) hp.set(o.id, e.hp); else if (o.side === 0) hp.set(o.id, o.hp); if (c.x !== o.x || c.y !== o.y || c.fell) arrows.push([o.x, o.y, c.x, c.y, c.fell]); if (c.fell) fell.add(o.id); if (o.side === 1 && o.c.frozen && !c.c.frozen && c.hp > 0 && o.plan) freed = KIND[o.k].name; }
+  V.preview = { tiles: F.first >= 0 ? [i] : shape(B, u, F.skill, i), hp, arrows, freed, fell };
 }
 function info() {
   const el = ui.querySelector('.info'), B = F.B, i = V.hover; if (!el) return; const u = i >= 0 ? unitAt(B, i % B.w, (i / B.w) | 0) : null; V.focus = u?.side === 1 ? u.id : 0; let h = '';
@@ -61,10 +63,10 @@ export function finishTurn() { if (busy() || F.B.over || F.B.phase !== 'party') 
 export function choose(id) { const u = byId(F.B, id); if (!u || u.side || u.hp <= 0) return; F.sel = id; F.skill = null; F.first = F.armed = -1; play('tap'); refresh(); }
 export function arm(s) { const u = byId(F.B, F.sel); if (!u || !canAct(u) || (u.cd[s] || 0) > 0 || busy()) return; F.skill = F.skill === s ? null : s; F.first = F.armed = -1; play('tap'); if (F.skill && SKILLS[s].aim === 'self') { const i = at(F.B, u.x, u.y); if (save.confirm) F.armed = i; } refresh(); if (F.skill && !targets(F.B, u, s).length) { hooks.say(`${SKILLS[s].name}: nothing in reach from here.`); F.skill = null; refresh(); } }
 export function tap(mx, my, touch) {
-  if (!F.on || busy() || F.B.over) return; const i = pick(mx, my); V.hover = i; const B = F.B, u = byId(B, F.sel); if (i < 0) { F.skill = null; F.first = F.armed = -1; refresh(); return; }
+  if (!F.on || busy() || F.B.over) return; let i = pick(mx, my); V.hover = i; const B = F.B, u = byId(B, F.sel); if (i < 0) { F.skill = null; F.first = F.armed = -1; refresh(); return; }
   const o = unitAt(B, i % B.w, (i / B.w) | 0);
   if (F.skill) {
-    aim(); if (!V.marks.tiles.has(i)) { F.skill = null; F.first = F.armed = -1; if (o?.side === 0) choose(o.id); else refresh(); return; }
+    aim(); i = toward(u, i); if (!V.marks.tiles.has(i)) { if (o?.side === 0) { choose(o.id); return; } hooks.say(`${SKILLS[F.skill].name} cannot be aimed there. Pick a gold tile, or press Esc.`); refresh(); return; }
     if (SKILLS[F.skill].area === 'toss' && F.first < 0) { F.first = i; refresh(); return; }
     if ((touch || save.confirm) && F.armed !== i) { F.armed = i; refresh(); hooks.say('Tap again to confirm'); return; }
     useSkill(F.first >= 0 ? F.first : i, F.first >= 0 ? i : -1); return;
