@@ -48,12 +48,12 @@ export function fightSetup(t) {
 }
 export function fightDone(t, B) {
   const n = room(t), g = GOALS[t.stage.goal], out = { won: B.over === 'won', goal: false, scrap: 0, gear: [], level: false }; t.fights++;
-  for (const u of B.units) if (u.side === 0 && u.ref !== null) { const d = t.party[u.ref]; d.hp = u.hp; if (u.hp <= 0) { t.falls++; d.wound = Math.min(4, d.wound + 1); d.hp = 0; } }
+  for (const u of B.units) if (u.side === 0 && u.ref !== null) { const d = t.party[u.ref]; d.hp = u.hp; if (u.hp <= 0) { t.falls++; d.wound = Math.min(4, d.wound + 2); d.hp = 0; } }
   if (!out.won) { t.over = 'lost'; t.stage = null; return out; } delete t.flags.quiet; delete t.flags.dark;
   t.wins++; out.scrap = n.kind === 'hard' ? 7 : n.kind === 'boss' ? 8 : 4; if (g.met(B)) { out.goal = true; out.scrap += g.scrap; } if (n.kind === 'hard' || n.kind === 'boss') { out.gear = stock(t, 1); t.bag.push(...out.gear); } t.scrap += out.scrap;
-  for (const d of t.party) { const m = maxHp(d); d.hp = Math.min(m, d.hp <= 0 ? Math.ceil(m * 0.35) : d.hp + 2); }
+  for (const d of t.party) { const m = maxHp(d); d.hp = Math.min(m, d.hp <= 0 ? Math.ceil(m * 0.25) : d.hp + 1); }
   if (LEVEL_AT.includes(t.wins)) { out.level = true; t.points++; } t.stage = { kind: 'spoils', out };
-  if (n.kind === 'boss') { t.log.push(`Beat ${KIND[LAYOUTS[n.fight[0]].sets[0][0]].name}.`); for (const d of t.party) d.hp = Math.min(maxHp(d), d.hp + Math.ceil(maxHp(d) * 0.4)); if (t.area === 3) t.stage = { kind: 'ending', out }; }
+  if (n.kind === 'boss') { t.log.push(`Beat ${KIND[LAYOUTS[n.fight[0]].sets[0][0]].name}.`); for (const d of t.party) d.hp = Math.min(maxHp(d), d.hp + Math.ceil(maxHp(d) * 0.3)); if (t.area === 3) t.stage = { kind: 'ending', out }; }
   return out;
 }
 // Leaving a room. After a boss the party goes down a level.
