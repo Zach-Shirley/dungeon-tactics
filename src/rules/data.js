@@ -17,7 +17,7 @@ export const SKILLS = Object.fromEntries([
   S('flare', 'Flare', 'Fire bolt for 2. Sets the target tile alight.', [2, 5], 'any', 'one', { hit: 2, ground: 'fire' }, { cd: 1, el: 'fire' }),
   // Rainmaker
   S('sluice', 'Sluice', 'A jet along a line of 3: push everything 1 and leave water.', [1, 1], 'dir', 'line:3', { hit: 1, push: 1, ground: 'water' }, { el: 'water' }),
-  S('cold_breath', 'Cold Breath', 'Freeze a cone. Hit for 1; wet targets and those in water freeze solid.', [1, 1], 'dir', 'cone', { hit: 1 }, { cd: 2, el: 'cold' }),
+  S('cold_breath', 'Cold Breath', 'Freeze a cone. Hit for 2; wet targets and those in water freeze solid.', [1, 1], 'dir', 'cone', { hit: 2 }, { cd: 2, el: 'cold' }),
   S('cloudburst', 'Cloudburst', 'Flood a wide patch and put out fires.', [1, 4], 'tile', 'burst', { ground: 'water' }, { cd: 2, arc: true, el: 'water' }),
   // Sparksmith
   S('jolt', 'Jolt', 'Shock for 2. Runs through water to everything standing in it.', [1, 3], 'enemy', 'one', { hit: 2 }, { el: 'shock' }),
@@ -32,9 +32,9 @@ export const SKILLS = Object.fromEntries([
   S('vault', 'Vault', 'Leap to an empty tile within 3, over anything. Neighbours where you land take 1.', [1, 3], 'empty', 'leap', { hit: 1 }, { cd: 1, arc: true }),
   S('mark', 'Mark', 'Throw a knife for 1. The target takes 2 more from the next hit.', [1, 4], 'enemy', 'one', { hit: 1, give: ['marked', 2] }, { cd: 1 }),
   // Bellringer
-  S('toll', 'Toll', 'Ring for 1 in a cross around you and push everything 1.', [0, 0], 'self', 'ring', { hit: 1, push: 1 }, { side: 'foe' }),
+  S('toll', 'Toll', 'Ring for 2 at every neighbour and push them 1.', [0, 0], 'self', 'ring', { hit: 2, push: 1 }, { side: 'foe' }),
   S('mend', 'Mend', 'Heal an ally for 4 and clear their conditions.', [0, 3], 'ally', 'one', { heal: 4, cleanse: 1 }, { cd: 2, arc: true }),
-  S('second_wind', 'Encore Bell', 'Another delver may move and act again this turn.', [1, 3], 'ally', 'one', { ready: 1 }, { cd: 4, arc: true }),
+  S('second_wind', 'Encore Bell', 'Another delver may move and act again this turn.', [1, 3], 'ally', 'one', { ready: 1 }, { cd: 3, arc: true }),
   // Creatures
   S('gnaw', 'Gnaw', 'Bites a neighbour for 2.', [1, 1], 'enemy', 'one', { hit: 2 }),
   S('spit', 'Spit', 'Spits at one delver in clear sight for 2.', [1, 5], 'enemy', 'one', { hit: 2 }),
@@ -87,7 +87,7 @@ export const SKILLS = Object.fromEntries([
   S('flare2', 'White Flare', 'Fire bolt for 3. Sets the tile alight.', [1, 6], 'any', 'one', { hit: 3, ground: 'fire' }, { cd: 1, el: 'fire' }),
   S('ice_block', 'Ice Block', 'Raise a block of ice on an empty tile.', [1, 3], 'empty', 'one', { spawn: 'ice_block' }, { cd: 2, arc: true }),
   S('geyser', 'Geyser', 'Hit for 2, push 2 and leave water.', [1, 4], 'enemy', 'one', { hit: 2, push: 2, ground: 'water' }, { cd: 2, arc: true, el: 'water' }),
-  S('cold_breath2', 'Deep Cold', 'Freeze a cone. Hit for 2; wet targets freeze solid.', [1, 1], 'dir', 'cone', { hit: 2 }, { cd: 1, el: 'cold' }),
+  S('cold_breath2', 'Deep Cold', 'Freeze a cone. Hit for 3; wet targets freeze solid.', [1, 1], 'dir', 'cone', { hit: 3 }, { cd: 1, el: 'cold' }),
   S('sluice2', 'Burst Main', 'A jet along a line of 4: hit for 1, push 2, leave water.', [1, 1], 'dir', 'line:4', { hit: 1, push: 2, ground: 'water' }, { el: 'water' }),
   S('static', 'Static Field', 'Shock every neighbour for 2.', [0, 0], 'self', 'ring', { hit: 2 }, { cd: 1, el: 'shock', side: 'foe' }),
   S('magnet', 'Magnet', 'Pull everything in a line of 4 two tiles toward you.', [1, 1], 'dir', 'line:4', { hit: 1, pull: 2 }, { cd: 2 }),
@@ -103,7 +103,7 @@ export const SKILLS = Object.fromEntries([
   S('vault2', 'High Vault', 'Leap to an empty tile within 4. Neighbours where you land take 2.', [1, 4], 'empty', 'leap', { hit: 2 }, { cd: 1, arc: true }),
   S('knell', 'Knell', 'Hit for 1 and stun. Bosses shrug it off.', [1, 3], 'enemy', 'one', { hit: 1, give: ['stunned', 1] }, { cd: 2 }),
   S('hymn', 'Hymn', 'Heal yourself and neighbouring allies for 2.', [0, 0], 'self', 'cross', { heal: 2 }, { cd: 2, side: 'ally' }),
-  S('toll2', 'Great Toll', 'Ring for 2 around you and push everything 2.', [0, 0], 'self', 'ring', { hit: 2, push: 2 }, { side: 'foe' }),
+  S('toll2', 'Great Toll', 'Ring for 3 at every neighbour and push them 2.', [0, 0], 'self', 'ring', { hit: 3, push: 2 }, { side: 'foe' }),
   S('mend2', 'Quick Mend', 'Heal an ally for 4 and clear their conditions.', [0, 4], 'ally', 'one', { heal: 4, cleanse: 1 }, { cd: 1, arc: true }),
   // From gear, once per fight
   S('g_bomb', 'Black Bomb', 'Once per fight: hit a wide patch for 3.', [2, 4], 'tile', 'burst', { hit: 3 }, { cd: 99, arc: true }),
@@ -119,11 +119,11 @@ export const CLASSES = Object.fromEntries([
   C('gatewarden', 'Gatewarden', 12, 3, 1, '#d9a441', ['shove', 'ram', 'raise_shield'], 'Holds the line and moves everyone else off it.'),
   C('hookhand', 'Hookhand', 10, 3, 1, '#4fb3a4', ['gaff', 'drag', 'toss'], 'Puts things where they should not be.'),
   C('lampwright', 'Lampwright', 8, 3, 1, '#ef7440', ['torch', 'oil_flask', 'flare'], 'Pours the oil, then lights it.'),
-  C('rainmaker', 'Rainmaker', 8, 3, 1, '#5b9be6', ['sluice', 'cold_breath', 'cloudburst'], 'Floods the floor, then freezes it.'),
+  C('rainmaker', 'Rainmaker', 9, 3, 1, '#5b9be6', ['sluice', 'cold_breath', 'cloudburst'], 'Floods the floor, then freezes it.'),
   C('sparksmith', 'Sparksmith', 8, 3, 1, '#c9b4ff', ['jolt', 'coil', 'overload'], 'One shock, many targets.'),
   C('groundbreaker', 'Groundbreaker', 11, 3, 2, '#b98a63', ['maul', 'raise', 'sinkhole'], 'Rearranges the room.'),
   C('knifedancer', 'Knifedancer', 8, 4, 2, '#e05a78', ['slash', 'vault', 'mark'], 'Strikes from above.'),
-  C('bellringer', 'Bellringer', 9, 3, 1, '#a6cf6b', ['toll', 'mend', 'second_wind'], 'Keeps the party moving.'),
+  C('bellringer', 'Bellringer', 10, 3, 1, '#a6cf6b', ['toll', 'mend', 'second_wind'], 'Keeps the party moving.'),
 ]);
 
 const F = (id, name, hp, move, climb, color, skill, mind, o = {}) => [id, { id, name, hp, move, climb, color, skills: o.all || [skill], mind, foe: true, ...o }];
@@ -180,11 +180,11 @@ export const TREE = {
   gatewarden: [[N('Thick Plate', '4 more health.', m({ hp: 4 })), N('Long Stride', 'Move 1 further.', m({ move: 1 }))], [N('Brace', 'New skill: block 5.', sk('brace')), N('Heave', 'New skill: push every neighbour 2.', sk('heave'))], [N('High Shield Wall', 'Shield Wall blocks 3 and rests 1.', up('raise_shield', 'raise_shield2')), N('Breaker Ram', 'Ram goes 4, hits for 3, pushes 3.', up('ram', 'ram2'))], [N('Never Down', 'Block 1 damage every round.', m({ guard: 1 })), N('Battering', 'Every push goes 1 further.', m({ push: 1 }))]],
   hookhand: [[N('Longer Rope', 'Ranged skills reach 1 further.', m({ reach: 1 })), N('Tough Hide', '3 more health.', m({ hp: 3 }))], [N('Switch', 'New skill: swap places at range.', sk('switch')), N('Net', 'New skill: hit and root.', sk('net'))], [N('Steel Line', 'Drag Line hits for 2 and pulls 4.', up('drag', 'drag2')), N('Big Toss', 'Toss reaches 4 and hits for 3.', up('toss', 'toss2'))], [N('Barbed', 'All hits do 1 more.', m({ pow: 1 })), N('Follow Through', 'Taking down a foe lets you move again.', m({ dash: true }))]],
   lampwright: [[N('Fireproof Coat', 'Fire and burning do nothing to you.', m({ fireproof: true })), N('Good Arm', 'Ranged skills reach 1 further.', m({ reach: 1 }))], [N('Fan of Flame', 'New skill: a cone of fire.', sk('fan_flame')), N('Plant Keg', 'New skill: place a powder keg.', sk('plant_keg'))], [N('Oil Barrel', 'Oil Flask covers a wide patch.', up('oil_flask', 'oil_flask2')), N('White Flare', 'Flare hits for 3 at any range.', up('flare', 'flare2'))], [N('Feed the Fire', '1 more damage to burning foes.', m({ vs: 'burning' })), N('Soot-hardened', '4 more health, move 1 further.', m({ hp: 4, move: 1 }))]],
-  rainmaker: [[N('Waders', 'Water no longer slows you, and you heal 1 a round standing in it.', m({ swim: true, soak: true })), N('Oilskin', '3 more health.', m({ hp: 3 }))], [N('Ice Block', 'New skill: raise a block of ice.', sk('ice_block')), N('Geyser', 'New skill: hit and push at range.', sk('geyser'))], [N('Deep Cold', 'Cold Breath hits for 2 and rests 1.', up('cold_breath', 'cold_breath2')), N('Burst Main', 'Sluice reaches 4 and pushes 2.', up('sluice', 'sluice2'))], [N('Bone Chill', '1 more damage to wet foes.', m({ vs: 'wet' })), N('High Tide', 'Every push goes 1 further.', m({ push: 1 }))]],
+  rainmaker: [[N('Waders', 'Water no longer slows you, and you heal 1 a round standing in it.', m({ swim: true, soak: true })), N('Oilskin', '3 more health.', m({ hp: 3 }))], [N('Ice Block', 'New skill: raise a block of ice.', sk('ice_block')), N('Geyser', 'New skill: hit and push at range.', sk('geyser'))], [N('Deep Cold', 'Cold Breath hits for 3 and rests 1.', up('cold_breath', 'cold_breath2')), N('Burst Main', 'Sluice reaches 4 and pushes 2.', up('sluice', 'sluice2'))], [N('Bone Chill', '1 more damage to wet foes.', m({ vs: 'wet' })), N('High Tide', 'Every push goes 1 further.', m({ push: 1 }))]],
   sparksmith: [[N('Long Leads', 'Ranged skills reach 1 further.', m({ reach: 1 })), N('Rubber Apron', '3 more health.', m({ hp: 3 }))], [N('Static Field', 'New skill: shock every neighbour.', sk('static')), N('Magnet', 'New skill: pull a whole line.', sk('magnet'))], [N('Quick Coil', 'Set Coil reaches 4 and rests 1.', up('coil', 'coil2')), N('Storm', 'Overload hits for 3 and reaches 4.', up('overload', 'overload2'))], [N('Conductor', '1 more damage to wet foes.', m({ vs: 'wet' })), N('Full Charge', '1 more damage while at full health.', m({ full: 1 }))]],
   groundbreaker: [[N('Boulder Back', '4 more health.', m({ hp: 4 })), N('Quick Feet', 'Move 1 further.', m({ move: 1 }))], [N('Upheaval', 'New skill: lift a cross of ground and hit.', sk('upheaval')), N('Fault Line', 'New skill: hit and drop a line.', sk('quake'))], [N('Great Maul', 'Maul hits for 4.', up('maul', 'maul2')), N('Quick Raise', 'Raise Ground works every turn and hurts foes.', up('raise', 'raise2'))], [N('Rockskin', 'Block 1 damage every round.', m({ guard: 1 })), N('High Ground', '1 more damage downhill. No fall damage.', m({ high: 1, nofall: true }))]],
   knifedancer: [[N('Light Steps', 'Move 1 further.', m({ move: 1 })), N('Padded Vest', '3 more health.', m({ hp: 3 }))], [N('Knife Fan', 'New skill: hit a cone.', sk('knife_fan')), N('Feint', 'New skill: swap places and mark.', sk('feint'))], [N('Deep Mark', 'Mark hits for 2 and reaches 5.', up('mark', 'mark2')), N('High Vault', 'Vault reaches 4 and hits for 2.', up('vault', 'vault2'))], [N('Encore', 'Taking down a foe lets you move again.', m({ dash: true })), N('Untouched', '1 more damage while at full health.', m({ full: 1 }))]],
-  bellringer: [[N('Warm Hands', 'Mending heals 2 more.', m({ heal: 2 })), N('Thick Robe', '3 more health.', m({ hp: 3 }))], [N('Knell', 'New skill: stun a foe.', sk('knell')), N('Hymn', 'New skill: heal everyone beside you.', sk('hymn'))], [N('Great Toll', 'Toll hits for 2 and pushes 2.', up('toll', 'toll2')), N('Quick Mend', 'Mend reaches 4 and rests 1.', up('mend', 'mend2'))], [N('Carrying Sound', 'Ranged skills reach 1 further.', m({ reach: 1 })), N('Steady', 'Block 1 damage every round.', m({ guard: 1 }))]],
+  bellringer: [[N('Warm Hands', 'Mending heals 2 more.', m({ heal: 2 })), N('Thick Robe', '3 more health.', m({ hp: 3 }))], [N('Knell', 'New skill: stun a foe.', sk('knell')), N('Hymn', 'New skill: heal everyone beside you.', sk('hymn'))], [N('Great Toll', 'Toll hits for 3 and pushes 2.', up('toll', 'toll2')), N('Quick Mend', 'Mend reaches 4 and rests 1.', up('mend', 'mend2'))], [N('Carrying Sound', 'Ranged skills reach 1 further.', m({ reach: 1 })), N('Steady', 'Block 1 damage every round.', m({ guard: 1 }))]],
 };
 // Two pieces of gear each. price in scrap.
 const G = (id, name, text, price, o) => [id, { id, name, text, price, ...o }];

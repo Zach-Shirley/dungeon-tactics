@@ -1,0 +1,52 @@
+skill 1, depth 1, 2026-12-22
+58 expeditions, 560 fights, 7.0 s each
+finished: 63.8%   ended in area 1/2/3/wheel: 9 / 0 / 11 / 1   fights won per run 9.3   delvers down per run 1.7   never ended: 0 runs, 0 fights
+rounds per fight 6.3, longest 20; fights past round 10: 7.3%
+
+by area: health lost, delvers down, lost fights
+  area 1: 13.0%  0.21  4.7%  n=190
+  area 2: 6.4%  0.02  0.0%  n=177
+  area 3: 15.1%  0.34  7.1%  n=155
+  area 4: 12.1%  0.13  2.6%  n=38
+
+by encounter
+  wheel_pit/0 hard           lost  76.9%  down 2.67  defeats  66.7%  rounds 13.3  n=3
+  threshing_floor/0          lost  54.1%  down 1.80  defeats  40.0%  rounds 10.8  n=10
+  threshing_floor/0 hard     lost  37.7%  down 0.00  defeats   0.0%  rounds 9.0  n=3
+  hanging_silos/0 hard       lost  30.8%  down 1.33  defeats  33.3%  rounds 7.0  n=3
+  wheel_pit/1                lost  30.5%  down 0.67  defeats  16.7%  rounds 9.9  n=12
+  seed_vault/1               lost  29.2%  down 1.00  defeats  25.0%  rounds 7.4  n=8
+  silt_store/1               lost  28.8%  down 0.80  defeats  20.0%  rounds 8.1  n=10
+  wheel_pit/0                lost  28.4%  down 0.75  defeats  16.7%  rounds 8.6  n=12
+  grain_lift/1 hard          lost  28.1%  down 0.80  defeats  20.0%  rounds 8.6  n=5
+  seed_vault/0               lost   0.6%  down 0.00  defeats   0.0%  rounds 4.0  n=5
+  broken_floor/1 hard        lost   0.3%  down 0.00  defeats   0.0%  rounds 7.0  n=5
+  belt_line/1 hard           lost  -1.6%  down 0.00  defeats   0.0%  rounds 6.0  n=4
+  grain_lift/0               lost  -4.6%  down 0.00  defeats   0.0%  rounds 3.4  n=7
+  drain_crossing/1 hard      lost  -6.9%  down 0.00  defeats   0.0%  rounds 5.7  n=3
+
+expeditions finished with each delver
+  hookhand        75.9%  fights won 9.7  n=29
+  knifedancer     74.3%  fights won 10.7  n=35
+  sparksmith      67.7%  fights won 9.1  n=31
+  lampwright      65.5%  fights won 9.5  n=29
+  gatewarden      63.3%  fights won 9.6  n=30
+  groundbreaker   60.7%  fights won 9.0  n=28
+  rainmaker       52.4%  fights won 8.1  n=21
+  bellringer      44.8%  fights won 7.9  n=29
+
+pairs, best and worst by fights won
+  hookhand + knifedancer           12.1  finished 100.0%  n=14
+  gatewarden + lampwright          11.3  finished 70.0%  n=10
+  knifedancer + sparksmith         11.1  finished 84.2%  n=19
+  knifedancer + lampwright         10.9  finished 75.0%  n=16
+  gatewarden + hookhand            10.9  finished 86.7%  n=15
+  bellringer + sparksmith          7.6  finished 41.7%  n=12
+  gatewarden + rainmaker           7.5  finished 37.5%  n=8
+  bellringer + groundbreaker       6.9  finished 36.4%  n=11
+  lampwright + rainmaker           6.4  finished 37.5%  n=8
+  bellringer + rainmaker           5.4  finished 22.2%  n=9
+
+learned steps, best and worst by runs finished (reaching a step already means surviving): knifedancer 4a 100.0%, hookhand 4b 100.0%, sparksmith 4b 100.0%, knifedancer 4b 100.0%, hookhand 2b 100.0%, hookhand 3a 100.0%, bellringer 2b 60.0%, gatewarden 1b 53.8%, bellringer 2a 53.8%, gatewarden 2a 53.3%, groundbreaker 1a 50.0%, bellringer 1b 30.8%
+
+skill use: flare 640, jolt 625, mark 591, vault 559, ram 542, toll 499, shove 408, raise 405, drag 402, sinkhole 397, toss 386, mend 378, overload 376, sluice 374, oil_flask 350, slash 342, raise_shield 288, cloudburst 255, maul 254, gaff 232, coil 219, cold_breath 194, knife_fan 188, torch 188, second_wind 177, vault2 144, drag2 143, quake 132, flare2 129, g_smoke 125, mark2 122, g_bomb 119, fan_flame 116, geyser 114, feint 110, switch 104, raise2 102, brace 95, g_rope 91, magnet 91, heave 87, g_horn 86, knell 85, raise_shield2 78, toll2 78, g_frost 71, overload2 70, upheaval 68, ram2 66, oil_flask2 66, plant_keg 61, toss2 59, cold_breath2 55, hymn 55, g_tonic 54, coil2 54, net 53, mend2 47, maul2 42, ice_block 40, static 35, sluice2 35
