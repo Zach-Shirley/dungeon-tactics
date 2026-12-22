@@ -31,7 +31,7 @@ export const LAYOUTS = Object.fromEntries([
   B('hanging_silos', 2, 'Hanging Silos', ['.1.  .2.  ', '... c... .', '...  ...3.', ' .    .  .', ' ...4.... ', ' .    .  .', '...  .5...', '.6.  ....b', '..PPPP..bb'], ['3330022200', '3330022203', '3330022203', '0200001003', '0211111110', '0100001001', '1110011111', '1110000000', '0000000000'],
     [['threader', 'spore_cap', 'snarer', 'husk', 'weevil', 'grain_crow'], ['grain_crow', 'grain_crow', 'threader', 'thornback', 'weevil', 'weevil', ['husk', 2]]]),
   B('root_tunnel', 2, 'Root Tunnel', ['##1....2##', '#..bb....#', '...bb..3..', '~~......~~', '~~~.4..~~~', '~~......~~', '...bb..5..', '#..bb.6..#', '##.PPPP.##'], ['0022222200', '0222222220', '1111111111', '0011111100', '0001111000', '0011111100', '1111111111', '0000000000', '0000000000'],
-    [['snarer', 'sower', 'thornback', 'husk', 'grain_crow', ['weevil', 2], ['weevil', 2]], ['root_ox', 'spore_cap', 'husk', 'thornback', 'weevil']]),
+    [['snarer', 'sower', 'thornback', 'husk', 'grain_crow', ['weevil', 2]], ['root_ox', 'spore_cap', 'husk', 'thornback', 'weevil']]),
   B('grain_lift', 2, 'Grain Lift', ['1..^^..2..', '...^^.....', '.3.^^.4.k.', '...^^.....', '>>>^^<<<<<', '..........', '.5..cc..6.', '...PPPP...'], ['2221122222', '2221122222', '1111111111', '1111111111', '0000000000', '0000000000', '0000000000', '0000000000'],
     [['threader', 'spore_cap', 'root_ox', 'snarer', 'husk', 'weevil', ['weevil', 2]], ['snarer', 'grain_crow', 'husk', 'thornback', 'weevil']]),
   B('seed_vault', 2, 'Seed Vault', ['.1..##..2.', '....##....', '.bb.3...b.', '  ..  ..  ', '  ..  ..  ', '.4......5.', '...b..b...', '.6.PPPP...'], ['2222002222', '2222002222', '1111111111', '0011001100', '0011001100', '1111111111', '0000000000', '0000000000'],
