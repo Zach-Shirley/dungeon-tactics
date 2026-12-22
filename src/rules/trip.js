@@ -3,9 +3,9 @@ import { CLASSES, FOES, GEAR, TREE, KIND, loadout } from './data.js'; import { L
 export const AREAS = ['Drowned Cellars', 'Cinder Works', 'Root Granary', 'The Great Wheel'];
 export const LEVEL_AT = [2, 5, 8, 11];                 // fights won before each step of learning
 export const DEPTHS = [
-  { id: 0, name: 'Gentle', text: 'Creatures have 1 less health. Camps mend everything.', foeHp: -1, foePow: 0, bossHp: -0.2, camp: 1 },
-  { id: 1, name: 'Standard', text: 'The mill as it is.', foeHp: 0, foePow: 0, bossHp: 0, camp: 0.6 },
-  { id: 2, name: 'Deep', text: 'Creatures have 1 more health, bosses a third more. Camps mend less.', foeHp: 1, foePow: 0, bossHp: 0.35, camp: 0.45 },
+  { id: 0, name: 'Gentle', text: 'Creatures have 1 less health and never grow stronger. Camps mend everything.', foeHp: -1, foePow: -1, bossHp: -0.25, camp: 1 },
+  { id: 1, name: 'Standard', text: 'The mill as it is.', foeHp: 0, foePow: 0, bossHp: 0, camp: 0.5 },
+  { id: 2, name: 'Deep', text: 'Creatures have 1 more health, bosses a third more. Camps mend less.', foeHp: 1, foePow: 0, bossHp: 0.35, camp: 0.4 },
 ];
 function roll(t, n) { t.rs = (t.rs + 0x6d2b79f5) | 0; let x = Math.imul(t.rs ^ (t.rs >>> 15), 1 | t.rs); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return Math.floor(((x ^ (x >>> 14)) >>> 0) / 4294967296 * n); }
 const pull = (t, L) => L.splice(roll(t, L.length), 1)[0], shuffle = (t, L) => { const a = L.slice(), o = []; while (a.length) o.push(pull(t, a)); return o; };
@@ -38,13 +38,16 @@ export function enter(t, i) {
   else if (n.kind === 'trader') { t.stage = { kind: 'trader', stock: stock(t, 4), used: false }; } else if (n.kind === 'camp') t.stage = { kind: 'camp', left: 2 }; else { const L = LAYOUTS[n.fight[0]], G = Object.keys(GOALS).filter(g => (g !== 'shove' || L.g.join('').includes(' ')) && (g !== 'keep' || /[ck]/.test(L.g.join('')))); t.stage = { kind: 'fight', goal: n.kind === 'boss' ? 'whole' : G[roll(t, G.length)] }; } return true;
 }
 function stock(t, n) { const have = new Set([...t.bag, ...t.party.flatMap(d => d.gear)]); return shuffle(t, Object.keys(GEAR).filter(g => !have.has(g))).slice(0, n); }
+// Creatures toughen with depth: extra health and extra damage by area
+export const GROW = { hp: [0, 1, 1, 1], pow: [0, 1, 1, 1], boss: [0, 0.1, 0.2, 0.25] };
+const LATE = [['cellar_rat', 'spitter', 'ramhog', 'cable_eel'], ['clinker', 'bellows', 'riveter', 'slag_crawler'], ['weevil', 'grain_crow', 'husk', 'snarer']];
 const HARD = [['drudge', 'spitter', 'ramhog', 'siltback'], ['furnace_hulk', 'riveter', 'slag_crawler', 'bellows'], ['root_ox', 'thornback', 'grain_crow', 'snarer']];
 export function fightSetup(t) {
   const n = room(t), L = LAYOUTS[n.fight[0]], D = DEPTHS[t.depth], foes = L.sets[n.fight[1]].slice(), s = (t.seed ^ (t.area * 977 + t.row * 131 + t.here * 17)) >>> 0;
-  if (n.kind === 'hard') foes.push([HARD[t.area][s % 4], 2], [HARD[t.area][(s >> 3) % 4], 3]); if (n.ambush) foes.push([HARD[t.area][s % 4], 2]);
+  if (n.kind !== 'boss' && t.wins > 0) foes.push([LATE[t.area][(s >> 5) % 4], 3]); if (n.kind === 'hard') foes.push([HARD[t.area][s % 4], 2], [HARD[t.area][(s >> 3) % 4], 3]); if (n.ambush) foes.push([HARD[t.area][s % 4], 2]);
   if (t.flags.quiet) foes.pop(); if (n.kind === 'boss' && t.area === 3 && t.flags.millhands) foes.pop();
   const party = upright(t).map(d => { const l = loadout(d); return { k: d.k, skills: l.skills, mods: { ...l.mods, hp: 0 }, hp: Math.min(d.hp, l.max), max: l.max, ref: t.party.indexOf(d) }; });
-  const o = { flip: !!n.flip, foeHp: D.foeHp, foePow: D.foePow, bossHp: D.bossHp + (t.flags.wokeRoot && L.id === 'heartwood' ? 0.2 : 0) - (t.flags.crackedMill && L.id === 'great_wheel' ? 0.15 : 0) }; const S = setUp(L, party, foes, s || 1, o); if (t.flags.dark) S.limit -= 3; return S;
+  const o = { flip: !!n.flip, foeHp: D.foeHp + GROW.hp[t.area], foePow: D.foePow + GROW.pow[t.area], bossHp: D.bossHp + GROW.boss[t.area] + (t.flags.wokeRoot && L.id === 'heartwood' ? 0.2 : 0) - (t.flags.crackedMill && L.id === 'great_wheel' ? 0.15 : 0) }; const S = setUp(L, party, foes, s || 1, o); if (t.flags.dark) S.limit -= 3; return S;
 }
 export function fightDone(t, B) {
   const n = room(t), g = GOALS[t.stage.goal], out = { won: B.over === 'won', goal: false, scrap: 0, gear: [], level: false }; t.fights++;

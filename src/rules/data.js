@@ -137,7 +137,7 @@ export const FOES = Object.fromEntries([
   F('ramhog', 'Ram Hog', 6, 3, 1, '#9b6f7f', 'charge', 'line'),
   F('patcher', 'Patcher', 5, 3, 1, '#b7b08a', 'patch', 'support'),
   F('cable_eel', 'Cable Eel', 4, 4, 1, '#4f8f9c', 'shock_bite', 'rush', { swim: true, note: 'Swims at full speed. Shocks everything in the same water.' }),
-  F('siltback', 'Siltback', 6, 2, 1, '#6d7f63', 'claw', 'rush', { guard: 2, heavy: true, note: 'Its shell blocks 2 damage every round. Falls and pits ignore the shell.' }),
+  F('siltback', 'Siltback', 6, 2, 1, '#6d7f63', 'claw', 'rush', { guard: 1, heavy: true, note: 'Its shell blocks 1 damage every round. Falls and pits ignore the shell.' }),
   F('dredger', 'Dredger', 6, 2, 1, '#6b7f9a', 'dredge', 'line'),
   F('bellows', 'Bellows', 5, 3, 1, '#a35c4a', 'gust', 'line'),
   F('slag_crawler', 'Slag Crawler', 5, 3, 1, '#c2562c', 'pour', 'rush', { fireproof: true, leaves: 'fire', note: 'Leaves fire where it falls.' }),
