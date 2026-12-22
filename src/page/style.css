@@ -20,3 +20,4 @@ button.on{border-color:var(--gold);background:#4c2c20}.pick i{display:block;font
 @media(max-width:1000px){#screen.on{background:rgba(14,7,7,.82)!important}#screen.on.home,#screen.on.ended{background:linear-gradient(180deg,rgba(14,7,7,.86) 45%,rgba(14,7,7,.1))!important}}
 .on.camp .grid{grid-template-columns:1fr 1fr;max-width:590px}
 @media(max-width:760px){.two,.maprow{grid-template-columns:1fr;gap:8px}.wrap{padding:58px 14px 24px}.roster{grid-template-columns:1fr 1fr}.roster .mem{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.pick{grid-template-columns:1fr;padding:10px;font-size:13px}.pick canvas{width:44px!important;height:44px!important}.on.beasts .grid{grid-template-columns:1fr}.on.beasts .pick{grid-template-columns:50px 1fr}.chart svg{max-height:none}.party .mem.done{opacity:.5}}
+.sk span b{font-size:inherit}

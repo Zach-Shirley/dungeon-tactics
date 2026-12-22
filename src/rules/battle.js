@@ -285,8 +285,12 @@ function resolve(B) {
   for (let i = 0; i < B.fire.length; i++) if (B.fire[i] > 0) B.fire[i]--;
   check(B);
 }
+// Rounds a creature stays once it is the only one left. Hunting the last one round the room is a chore, not a fight.
+export const ALONE = 2;
 function renew(B) {
   B.round++;
+  const last = living(B, 1); B.alone = last.length === 1 && !B.waves.length && !last[0].boss ? (B.alone || 0) + 1 : 0;
+  if (B.alone > ALONE) { say(B, { k: 'flee', id: last[0].id }); last[0].hp = 0; last[0].plan = null; last[0].fled = true; check(B); return; }
   // The mill wakes: after the limit, everyone in the party takes rising damage, so no fight can stall forever.
   if (B.round > B.limit) { say(B, { k: 'mill' }); for (const u of living(B, 0)) harm(B, u, B.round - B.limit, 'mill'); check(B); if (B.over) return; }
   // reinforcements climb in where they were marked; anything standing there makes them come up beside it
