@@ -54,7 +54,7 @@ export const SKILLS = Object.fromEntries([
   S('smash', 'Furnace Smash', 'Hits everything around it for 3 and pushes 1.', [0, 0], 'self', 'ring', { hit: 3, push: 1 }),
   S('spores', 'Spores', 'Lobs a cross: 1 damage and rooted.', [2, 4], 'tile', 'cross', { hit: 1, give: ['rooted', 1] }, { arc: true }),
   S('thread', 'Sticky Thread', 'A line of 5 for 1. Pulls the first thing 3.', [1, 5], 'dir', 'bolt', { hit: 1, pull: 3 }),
-  S('sow', 'Sow', 'Grows a weevil on an empty tile.', [1, 2], 'empty', 'one', { spawn: 'weevil' }, { arc: true, cd: 1 }),
+  S('sow', 'Sow', 'Grows a weevil on an empty tile. Stand there to stop it.', [1, 2], 'empty', 'one', { spawn: 'weevil' }, { arc: true, cd: 1 }),
   S('peck', 'Dive', 'Pecks a neighbour for 2.', [1, 1], 'enemy', 'one', { hit: 2 }),
   S('gore', 'Gore', 'Charges up to 5 tiles, hits for 4 and pushes 3.', [1, 5], 'dir', 'charge', { hit: 4, push: 3 }),
   S('snare', 'Snare Root', 'Roots grip a tile: 2 damage and rooted.', [1, 4], 'enemy', 'one', { hit: 2, give: ['rooted', 1] }, { arc: true }),
@@ -62,7 +62,7 @@ export const SKILLS = Object.fromEntries([
   // Bosses
   S('floodgate', 'Open the Gate', 'A wave down a line of 6: 2 damage, pushes 3, leaves water.', [1, 1], 'dir', 'line:6', { hit: 2, push: 3, ground: 'water' }, { el: 'water' }),
   S('anchor_drop', 'Anchor Drop', 'Lobs an anchor at a cross for 3.', [2, 5], 'tile', 'cross', { hit: 3 }, { arc: true }),
-  S('call_rats', 'Whistle', 'Calls a cellar rat.', [1, 3], 'empty', 'one', { spawn: 'cellar_rat' }, { arc: true, cd: 1 }),
+  S('call_rats', 'Whistle', 'Calls a cellar rat. Stand on its tile to stop it.', [1, 3], 'empty', 'one', { spawn: 'cellar_rat' }, { arc: true, cd: 1 }),
   S('fire_rain', 'Fire Rain', 'Drops fire on a wide patch for 2.', [2, 5], 'tile', 'burst', { hit: 2, ground: 'fire' }, { arc: true, el: 'fire' }),
   S('stoke', 'Stoke', 'Shapes a clinker out of slag.', [1, 2], 'empty', 'one', { spawn: 'clinker' }, { arc: true, cd: 1 }),
   S('tongs', 'Tongs', 'Hits along a line of 5 for 2 and pulls 4.', [1, 5], 'dir', 'bolt', { hit: 2, pull: 4 }),
@@ -71,7 +71,7 @@ export const SKILLS = Object.fromEntries([
   S('raise_husk', 'Shake Loose', 'Drops a husk nearby.', [1, 3], 'empty', 'one', { spawn: 'husk' }, { arc: true, cd: 2 }),
   S('millstone', 'Millstone', 'Rolls up to 6 tiles in a line, hits for 4 and pushes 2.', [1, 6], 'dir', 'charge', { hit: 4, push: 2 }),
   S('grindstone', 'Grindstone', 'Hits everything around it for 3.', [0, 0], 'self', 'ring', { hit: 3 }),
-  S('call_guard', 'Turn the Key', 'Winds up a gearling.', [1, 3], 'empty', 'one', { spawn: 'gearling' }, { arc: true, cd: 1 }),
+  S('call_guard', 'Turn the Key', 'Winds up a gearling. Stand on its tile to stop it.', [1, 3], 'empty', 'one', { spawn: 'gearling' }, { arc: true, cd: 1 }),
   // Learned by delvers
   S('brace', 'Brace', 'Block the next 5 damage yourself.', [0, 0], 'self', 'one', { guard: 5 }, { cd: 1, side: 'ally' }),
   S('heave', 'Heave', 'Hit every neighbour for 1 and push them 2.', [0, 0], 'self', 'ring', { hit: 1, push: 2 }, { cd: 2, side: 'foe' }),
