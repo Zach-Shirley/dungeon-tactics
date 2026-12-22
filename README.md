@@ -4,10 +4,10 @@ A turn-based party dungeon crawl for the browser. Pick four of eight delvers, go
 
 **Play:** https://zach-shirley.github.io/dungeon-tactics/
 
-- **No dice.** Creatures show their next attack before you move. What the preview says is what happens.
+- **No dice.** Creatures show their next attack before you move. The health shown is what you will have at the start of your next turn.
 - **The room is the weapon.** Four heights, pits, water that carries shocks and freezes, oil, ice, brambles, molten metal, moving belts, powder kegs.
 - **Eight delvers**, each with three skills, four steps of learning with two choices each, and two pieces of gear.
-- **One expedition is three areas and a last fight:** 19 hand-made boards, 32 kinds of creature including four bosses, events that are remembered later, and three endings. The route is different every time.
+- **One expedition is three areas and a last fight:** 19 hand-made boards, 32 kinds of creature including four bosses, 31 events, some remembered later, and three endings. The route is different every time, and rooms and events you have not met come first. A first run takes roughly 60 to 90 minutes.
 - Mouse, touch or keyboard. Undo moves until somebody acts. Saves in your browser at every step, in the middle of a fight too.
 
 ## Run it
