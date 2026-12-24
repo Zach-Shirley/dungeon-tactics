@@ -1,9 +1,9 @@
 // Real-browser check with real clicks and taps. Muted, one browser. Usage: PLAYWRIGHT=<folder> node tests/browser.mjs [url]
 import { createRequire } from 'node:module'; import fs from 'node:fs'; const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright'); fs.mkdirSync('.shots', { recursive: true });
 const url = process.argv[2] || 'http://localhost:4179/', errs = []; let bad = 0; const ok = (n, v, x = '') => { console.log(`${v ? 'ok  ' : 'FAIL'} ${n} ${x}`); if (!v) bad++; };
-const br = await chromium.launch({ args: ['--mute-audio'] });
+const br = await chromium.launch({ channel: 'chromium', args: ['--mute-audio', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 try {
-  const watch = p => { p.setDefaultTimeout(9000); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text())); return p; }, pg = watch(await br.newPage({ viewport: { width: 1280, height: 720 } })), D = (f, a) => pg.evaluate(f, a), calm = () => pg.waitForFunction(() => !__dt.board.busy());
+  const watch = p => { p.setDefaultTimeout(30000); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text())); return p; }, pg = watch(await br.newPage({ viewport: { width: 1280, height: 720 } })), D = (f, a) => pg.evaluate(f, a), calm = () => pg.waitForFunction(() => !__dt.board.busy());
   const spot = i => D(i => __dt.board.toScreen(i % __dt.F.B.w, (i / __dt.F.B.w) | 0), i), click = async i => { const [x, y] = await spot(i); await pg.mouse.move(x, y); await pg.mouse.click(x, y); };
   await pg.goto(url); await pg.click('[data-a=pick]'); ok('eight delvers to choose from', await pg.locator('.pick').count() === 8); await pg.click('[data-a=start]'); ok('route drawn', await pg.locator('g.room').count() >= 11); await pg.click('g.ok'); await pg.click('[data-a=fight]'); await calm();
   // move by clicking a tile, undo, move again

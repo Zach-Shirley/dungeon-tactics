@@ -2,3 +2,5 @@ node_modules/
 .shots/
 *.log
 serve.pid
+.cache/
+art/some.bin

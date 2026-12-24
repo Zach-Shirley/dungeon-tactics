@@ -2,7 +2,7 @@
 import { SKILLS, KIND, CONDITION, GROUND_NAME, GROUND as T } from '../rules/data.js';
 import { createBattle, clone, reach, targets, tossSpots, shape, doMove, doSkill, endTurn, forecast, foresee, living, byId, unitAt, canAct, canMove, at, planTiles, lineTiles, tell, blow, ALONE } from '../rules/battle.js';
 import { V, load, push, busy, resync, pick, fit, short } from './board.js';
-import { portrait } from './figures.js'; import { save } from './save.js'; import { play } from './sound.js';
+import { portrait } from './world.js'; import { save } from './save.js'; import { play } from './sound.js';
 const $ = s => document.querySelector(s), ui = $('#ui');
 export const F = { on: false, B: null, sel: 0, skill: null, first: -1, undo: [], done: null, title: '', armed: -1, ended: false };
 export const hooks = { menu() {}, changed() {}, did() {}, say() {} };
