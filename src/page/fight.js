@@ -9,7 +9,7 @@ export const hooks = { menu() {}, changed() {}, did() {}, say() {} };
 export function begin(setup, { title = '', done, area = 0, B = null, hint = '' } = {}) {
   F.B = B || createBattle(setup); F.on = true; F.done = done; F.title = title; F.undo = []; F.skill = null; F.first = F.armed = -1; F.ended = false; F.hint = hint; V.area = area; V.fast = save.fast; load(F.B); F.sel = V.sel = living(F.B, 0)[0]?.id || 0; build(); let tall = 0; const first = F.sel; for (const u of living(F.B, 0)) { F.sel = u.id; bar(true); tall = Math.max(tall, ui.querySelector('.bar').offsetHeight); } F.sel = first; V.cards = tall; refresh(); fit();
 }
-export function leave() { F.on = false; F.B = null; V.B = null; ui.innerHTML = ''; }
+export function leave() { F.on = false; F.B = null; V.B = null; V.queue.length = 0; ui.innerHTML = ''; }
 // The panel is built once per fight and then updated in place, so taps never land on a replaced button.
 function build() {
   const P = F.B.units.filter(u => u.side === 0);
@@ -65,7 +65,7 @@ const ord = u => { const n = F.B.units.filter(q => q.side === 1 && q.hp > 0 && q
 function act(f) { const B = F.B; B.ev = []; const r = f(B); const ev = B.ev; B.ev = null; if (r === false) return false; push(ev, B); return true; }
 export function moveTo(i) { const back = clone(F.B); if (!act(B => doMove(B, F.sel, i))) return false; const calm = !['hp', 'c'].some(k => F.B.units.some((u, q) => JSON.stringify(u[k]) !== JSON.stringify(back.units[q]?.[k]))); if (F.B.g.every((g, q) => g === back.g[q])) F.undo.push(back); hooks.did('move'); refresh(); return calm || true; }
 export function useSkill(i, i2 = -1) { const id = F.skill; if (!act(B => doSkill(B, F.sel, id, i, i2))) return false; F.undo = []; F.skill = null; F.first = F.armed = -1; hooks.did('use'); refresh(); return true; }
-export function undo() { if (!F.undo.length || busy()) return; F.B = V.B = F.undo.pop(); F.skill = null; F.armed = -1; resync(); refresh(); play('tap'); }
+export function undo() { if (!F.undo.length || busy()) return; F.B = V.B = F.undo.pop(); F.skill = null; F.armed = -1; resync(); refresh(); play('tap'); hooks.changed(); }
 export function finishTurn() { if (busy() || F.B.over || F.B.phase !== 'party') return; F.skill = null; F.first = F.armed = -1; F.undo = []; act(B => endTurn(B)); hooks.did('end'); refresh(); }
 export function choose(id) { const u = byId(F.B, id); if (!u || u.side || u.hp <= 0) return; F.sel = id; F.skill = null; F.first = F.armed = -1; play('tap'); refresh(); }
 // Shows how far a skill goes, while its card is pointed at or after it finds nothing to aim at

@@ -110,7 +110,7 @@ export function shove(B, u, d, n, by) {
     u.x = x; u.y = y; say(B, { k: 'slide', id: u.id, x, y });
     if (B.g[i] === T.pit && !u.fly) {
       say(B, { k: 'pit', id: u.id, x, y });
-      if (u.boss) { u.x = i0 % B.w; u.y = (i0 / B.w) | 0; harm(B, u, 5, 'pit', by); } else if (u.side === 0) { u.x = i0 % B.w; u.y = (i0 / B.w) | 0; harm(B, u, 4, 'pit', by); } else { u.fell = true; u.hp = 0; B.sunk++; u.plan = null; say(B, { k: 'die', id: u.id, x, y }); }
+      if (u.boss) { u.x = i0 % B.w; u.y = (i0 / B.w) | 0; harm(B, u, 5, 'pit', by); } else if (u.side === 0) { u.x = i0 % B.w; u.y = (i0 / B.w) | 0; harm(B, u, 4, 'pit', by); } else { u.fell = true; u.hp = 0; if (u.side === 1) B.sunk++; u.plan = null; say(B, { k: 'die', id: u.id, x, y }); }
       return;
     }
     const drop = B.z[i0] - B.z[i]; if (drop > 1 && !u.fly && !u.mods.nofall) harm(B, u, drop, 'fall', by);
