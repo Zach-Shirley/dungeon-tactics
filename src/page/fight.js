@@ -15,6 +15,7 @@ function build() {
   const P = F.B.units.filter(u => u.side === 0);
   ui.innerHTML = `<div class="party">${P.map(u => `<button class="mem" data-u="${u.id}"><canvas></canvas><span><b>${KIND[u.k].name}</b><span class="hp"><i></i><u></u></span><small></small></span></button>`).join('')}</div>
   <div class="top"><span class="t"></span><button data-a="undo">Undo</button><button data-a="menu">Menu</button></div><div class="info" hidden></div><div class="bar"></div><div class="end"><button data-a="hint">Hint</button><button class="main" data-a="end">End turn</button></div>`;
+  const bar = ui.querySelector('.bar'); new ResizeObserver(() => ui.style.setProperty('--bar', bar.offsetHeight + 'px')).observe(bar);   // on a phone the tip sits just above the skill cards, however tall they are
   P.forEach((u, i) => portrait(ui.querySelectorAll('.mem canvas')[i], u.k));
 }
 const setText = (e, t) => { if (e.textContent !== t) e.textContent = t; };

@@ -2,6 +2,10 @@
 import { CLASSES, FOES, GEAR, TREE, KIND, loadout } from './data.js'; import { LAYOUTS, setUp } from './maps.js'; import { living } from './battle.js'; import { EVENTS } from './events.js';
 export const AREAS = ['Drowned Cellars', 'Cinder Works', 'Root Granary', 'The Great Wheel'];
 export const LEVEL_AT = [2, 5, 8, 10];                 // fights won before each step of learning
+// A short expedition is one area and then the wheel. Steps come after every fight, and creatures grow less on the way.
+export const LENGTHS = [{ id: 'short', name: 'Short', text: 'One area, then the last fight. About half an hour.' }, { id: 'full', name: 'Full', text: 'Three areas, then the last fight. 60 to 90 minutes.' }];
+export const levelAt = t => (t.short ? [1, 2, 3, 4] : LEVEL_AT);
+const grown = t => (!t.short ? t.area : t.area === 3 ? 1 : 0);   // how far down it counts as, for how tough creatures are
 export const DEPTHS = [
   { id: 0, name: 'Gentle', text: 'Creatures are weaker, fewer and never grow stronger. Camps mend everything.', foeHp: -1, foePow: -1, bossHp: -0.25, camp: 1, flat: true, last: { fewer: 1, grind: 2, hp: -0.1 } },
   { id: 1, name: 'Standard', text: 'The mill as it is.', foeHp: 0, foePow: 0, bossHp: 0, camp: 0.5 },
@@ -10,15 +14,15 @@ export const DEPTHS = [
 function roll(t, n) { t.rs = (t.rs + 0x6d2b79f5) | 0; let x = Math.imul(t.rs ^ (t.rs >>> 15), 1 | t.rs); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return Math.floor(((x ^ (x >>> 14)) >>> 0) / 4294967296 * n); }
 const pull = (t, L) => L.splice(roll(t, L.length), 1)[0], shuffle = (t, L) => { const a = L.slice(), o = []; while (a.length) o.push(pull(t, a)); return o; };
 // before: what earlier runs met, oldest first, so that new things come first
-export function newTrip(seed, party, depth = 1, before = {}) {
+export function newTrip(seed, party, depth = 1, before = {}, short = false) {
   const t = { v: 1, seed, rs: seed | 0, depth, area: 0, map: [], here: null, row: -1, scrap: 6, wins: 0, fights: 0, falls: 0, flags: {}, log: [], over: null, bag: [], salve: 1, points: 0, seenEvents: [], shop: null, stage: null,
     party: party.map(k => ({ k, hp: CLASSES[k].hp, learned: [], gear: [], wound: 0 })) };
-  t.decks = [0, 1, 2].map(a => shuffle(t, Object.values(LAYOUTS).filter(L => L.area === a && !L.boss).flatMap(L => L.sets.map((_, i) => [L.id, i])))); const met = before.rooms || [], age = d => met.indexOf(d.join('/')); t.old = before.events || []; t.met = met; for (const d of t.decks) d.sort((a, b) => age(a) - age(b)); chart(t); return t;
+  t.decks = [0, 1, 2].map(a => shuffle(t, Object.values(LAYOUTS).filter(L => L.area === a && !L.boss).flatMap(L => L.sets.map((_, i) => [L.id, i])))); const met = before.rooms || [], age = d => met.indexOf(d.join('/')); t.old = before.events || []; t.met = met; for (const d of t.decks) d.sort((a, b) => age(a) - age(b)); if (short) { t.short = true; const known = [0, 1, 2].map(a => met.filter(r => LAYOUTS[r.split('/')[0]]?.area === a).length), least = Math.min(...known), L = [0, 1, 2].filter(a => known[a] === least); t.area = L[roll(t, L.length)]; } /* the area seen least */ chart(t); return t;
 }
 // Six rows of rooms for an area. Two or three rooms a row, joined so that lines never cross.
 function chart(t) {
   if (t.area === 3) { t.map = [[{ kind: 'camp', x: 0.5, to: [0] }], [{ kind: 'boss', x: 0.5, to: [], fight: ['great_wheel', 0] }]]; t.row = -1; t.here = null; return; }
-  const rows = [['fight'], ['fight', 'event', 'event'], ['trader', 'hard', 'fight'], ['fight', 'event', 'hard'], ['camp', 'trader', 'camp'], ['boss']], deck = t.decks[t.area], used = [];
+  const rows = t.short ? [['fight'], ['event', 'fight', 'event'], ['trader', 'hard', 'fight'], ['camp'], ['boss']] : [['fight'], ['fight', 'event', 'event'], ['trader', 'hard', 'fight'], ['fight', 'event', 'hard'], ['camp', 'trader', 'camp'], ['boss']], deck = t.decks[t.area], used = [];
   const draw = () => { const i = deck.findIndex(([id]) => !used.includes(id)); const d = deck.splice(i < 0 ? 0 : i, 1)[0] || [Object.values(LAYOUTS).find(L => L.area === t.area && !L.boss).id, 0]; used.push(d[0]); if (used.length > 4) used.shift(); deck.push(d); return d; };
   t.map = rows.map((kinds, r) => { let K = shuffle(t, kinds); if (K.length > 2 && roll(t, 3) === 0) { const spare = K.findIndex(k => K.indexOf(k) !== K.lastIndexOf(k)); if (spare >= 0) K.splice(spare, 1); } return K.map((kind, i) => { const n = { kind, x: (i + 0.5) / K.length + (K.length > 1 ? (roll(t, 9) - 4) * 0.012 : 0), to: [] }; if (kind === 'boss') n.fight = [Object.values(LAYOUTS).find(L => L.area === t.area && L.boss).id, 0]; else if (kind === 'fight' || kind === 'hard') { n.fight = draw(); n.flip = roll(t, 2) === 1; } return n; }); });
   for (let r = 0; r < t.map.length - 1; r++) { const a = t.map[r], b = t.map[r + 1]; if (a.length === 1) a[0].to = b.map((_, i) => i); else if (b.length === 1) a.forEach(n => (n.to = [0])); else { a.forEach((n, i) => { const c = Math.round(i / (a.length - 1) * (b.length - 1)); n.to = [c]; const e = c + (roll(t, 2) ? 1 : -1); if (b[e] && roll(t, 3)) n.to.push(e); n.to.sort(); }); for (let i = 1; i < a.length; i++) { const lo = Math.max(...a[i - 1].to); a[i].to = a[i].to.filter(q => q >= lo); if (!a[i].to.length) a[i].to = [lo]; } b.forEach((_, j) => { if (!a.some(n => n.to.includes(j))) { const i = Math.round(j / (b.length - 1) * (a.length - 1)); a[i].to.push(j); a[i].to.sort(); } }); } }
@@ -49,12 +53,12 @@ const LATE = [['cellar_rat', 'spitter', 'ramhog', 'cable_eel'], ['clinker', 'bel
 const HARD = [['drudge', 'spitter', 'ramhog', 'siltback'], ['furnace_hulk', 'riveter', 'slag_crawler', 'bellows'], ['root_ox', 'thornback', 'grain_crow', 'snarer']];
 export function fightSetup(t) {
   const n = room(t), L = LAYOUTS[n.fight[0]], D = DEPTHS[t.depth], foes = L.sets[n.fight[1]].slice(), s = (t.seed ^ (t.area * 977 + t.row * 131 + t.here * 17)) >>> 0;
-  if (n.kind !== 'boss' && t.wins > 0) for (let i = 0; i < (D.flat ? 1 : GROW.late[t.area] - (n.kind === 'hard' && t.area > 0 ? 1 : 0)); i++) { const c = (s >> (5 + i * 2)) % 4, k = [0, 1, 2, 3].map(q => LATE[t.area][(c + q) % 4]).find(k => foes.filter(f => (typeof f === 'string' ? f : f[0]) === k).length < 2); foes.push([k || LATE[t.area][c], [3, 2, 4][i]]); }  /* never a third of the same kind */ if (n.kind === 'hard') foes.push([HARD[t.area][s % 4], 2], [HARD[t.area][(s >> 3) % 4], 3]); if (n.ambush) foes.push([HARD[t.area][s % 4], 2]);
+  if (n.kind !== 'boss' && t.wins > 0) for (let i = 0; i < (D.flat ? 1 : GROW.late[grown(t)] - (n.kind === 'hard' && grown(t) > 0 ? 1 : 0)); i++) { const c = (s >> (5 + i * 2)) % 4, k = [0, 1, 2, 3].map(q => LATE[t.area][(c + q) % 4]).find(k => foes.filter(f => (typeof f === 'string' ? f : f[0]) === k).length < 2); foes.push([k || LATE[t.area][c], [3, 2, 4][i]]); }  /* never a third of the same kind */ if (n.kind === 'hard') foes.push([HARD[t.area][s % 4], 2], [HARD[t.area][(s >> 3) % 4], 3]); if (n.ambush) foes.push([HARD[t.area][s % 4], 2]);
   if (!t.wins) foes.length = 4;   // the first room is a gentle one
   if (t.flags.quiet) foes.pop(); if (n.kind === 'boss' && t.area === 3 && t.flags.millhands) foes.pop();
   if (t.area === 3 && D.last) foes.length = Math.max(1, foes.length - D.last.fewer);
   const party = upright(t).map(d => { const l = loadout(d); return { k: d.k, skills: l.skills, mods: { ...l.mods, hp: 0 }, hp: Math.min(d.hp, l.max), max: l.max, ref: t.party.indexOf(d) }; });
-  const o = { flip: !!n.flip, foeHp: D.foeHp + (D.flat ? 0 : GROW.hp[t.area]), foePow: D.foePow + (D.flat ? 0 : GROW.pow[t.area]), bossHp: D.bossHp + (D.flat ? 0 : GROW.boss[t.area]) + (t.area === 3 && D.last ? D.last.hp : 0) + (t.flags.wokeRoot && L.id === 'heartwood' ? 0.2 : 0) - (t.flags.crackedMill && L.id === 'great_wheel' ? 0.15 : 0) }; const S = setUp(L, party, foes, s || 1, o); if (t.flags.dark) S.limit -= 3; if (S.grind && D.last) S.grind = D.last.grind; return S;
+  const o = { flip: !!n.flip, foeHp: D.foeHp + (D.flat ? 0 : GROW.hp[grown(t)]), foePow: D.foePow + (D.flat ? 0 : GROW.pow[grown(t)]), bossHp: D.bossHp + (D.flat ? 0 : GROW.boss[grown(t)]) + (t.area === 3 && D.last ? D.last.hp : 0) + (t.flags.wokeRoot && L.id === 'heartwood' ? 0.2 : 0) - (t.flags.crackedMill && L.id === 'great_wheel' ? 0.15 : 0) }; const S = setUp(L, party, foes, s || 1, o); if (t.flags.dark) S.limit -= 3; if (S.grind && D.last) S.grind = D.last.grind; return S;
 }
 export function fightDone(t, B) {
   const n = room(t), g = GOALS[t.stage.goal], out = { won: B.over === 'won', goal: false, scrap: 0, gear: [], level: false }; t.fights++;
@@ -62,12 +66,12 @@ export function fightDone(t, B) {
   if (!out.won) { t.over = 'lost'; t.stage = null; return out; } delete t.flags.quiet; delete t.flags.dark;
   t.wins++; out.scrap = n.kind === 'hard' ? 7 : n.kind === 'boss' ? 8 : 4; if (g.met(B)) { out.goal = true; out.scrap += g.scrap; } if (n.kind === 'hard' || n.kind === 'boss') { out.gear = stock(t, 1); t.bag.push(...out.gear); } t.scrap += out.scrap;
   for (const d of t.party) { const m = maxHp(d); d.hp = Math.min(m, d.hp <= 0 ? Math.ceil(m * 0.25) : d.hp + 1); }
-  if (LEVEL_AT.includes(t.wins)) { out.level = true; t.points++; } t.stage = { kind: 'spoils', out };
+  if (levelAt(t).includes(t.wins)) { out.level = true; t.points++; } t.stage = { kind: 'spoils', out };
   if (n.kind === 'boss') { t.log.push(`Beat ${KIND[LAYOUTS[n.fight[0]].sets[0][0]].name}.`); for (const d of t.party) d.hp = Math.min(maxHp(d), d.hp + Math.ceil(maxHp(d) * 0.3)); if (t.area === 3) t.stage = { kind: 'ending', out }; }
   return out;
 }
 // Leaving a room. After a boss the party goes down a level.
-export function leave(t) { const n = room(t); if (t.stage?.kind === 'ending') return; t.stage = null; if (n?.kind === 'boss' && t.area < 3) { t.area++; chart(t); } }
+export function leave(t) { const n = room(t); if (t.stage?.kind === 'ending') return; t.stage = null; if (n?.kind === 'boss' && t.area < 3) { t.area = t.short ? 3 : t.area + 1; chart(t); } }
 export const canLearn = d => t => d.learned.length < t.points;
 export function learn(t, i, c) { const d = t.party[i]; if (d.learned.length >= t.points || d.learned.length >= 4 || (c !== 0 && c !== 1)) return false; const a = maxHp(d); d.learned.push(c); d.hp = Math.max(1, d.hp + maxHp(d) - a); return true; }
 export function wear(t, i, g) { const d = t.party[i], b = t.bag.indexOf(g); if (b < 0 || d.gear.length >= 2) return false; t.bag.splice(b, 1); d.gear.push(g); d.hp = Math.min(maxHp(d), d.hp); return true; }   // gear makes room for health but never heals, or taking it off and on would

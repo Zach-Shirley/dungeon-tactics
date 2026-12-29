@@ -1,7 +1,7 @@
 // Full expeditions by the computer player. Usage: node tools/trips.mjs <count> <skill 0-2> <depth 0-2> <salt> [json file]
 import { createBattle, living } from '../src/rules/battle.js'; import * as X from '../src/rules/trip.js'; import { playTurn } from '../src/rules/pilot.js'; import { between, visit, pickRoom } from '../src/rules/planner.js'; import { makeRng } from '../src/rules/rng.js'; import { CLASSES } from '../src/rules/data.js'; import fs from 'node:fs'; import os from 'node:os'; import { pathToFileURL } from 'node:url';
 export function runTrip(seed, party, depth, skill, R) {
-  const r = makeRng(seed), t = X.newTrip(seed, party, depth); let guard = 0;
+  const r = makeRng(seed), t = X.newTrip(seed, party, depth, {}, !!process.env.SHORT); let guard = 0;
   while (!t.over && guard++ < 80) {
     between(t, r, skill); if (t.stage?.kind === 'ending') { X.finish(t, r() < 0.5 ? 'stop' : 'keep'); break; } if (t.stage) { visit(t, r, skill); continue; } X.enter(t, pickRoom(t, r, skill)); if (t.stage.kind !== 'fight') continue;
     const n = X.room(t), B = createBattle(X.fightSetup(t)), h0 = living(B, 0).reduce((a, u) => a + u.hp, 0), t0 = performance.now(); let g = 0; const goal = t.stage.goal; while (!B.over && g++ < 40) playTurn(B, skill, r, 0.55, R.use);
