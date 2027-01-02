@@ -1,15 +1,19 @@
 # Dungeon Tactics
 
-A turn-based party dungeon crawl for the browser. Pick four of eight delvers, go down through a buried mill that is still turning, and win fights by putting creatures where they do not want to be.
+A turn-based party dungeon crawl for the browser. Pick four of ten delvers, go down through a buried mill that is still turning or up to an abbey in a storm, and win fights by putting creatures where they do not want to be.
 
 **Play:** https://zach-shirley.github.io/dungeon-tactics/
 
 ![Four delvers fight the Furnace Mother while spilled oil burns and a powder keg goes up](pictures/fight.jpg)
 
+![The Organist at the top of the Storm Abbey, with thin ice and wind](pictures/abbey.jpg)
+
 - **No dice.** Creatures show their next attack before you move. The health shown is what you will have at the start of your next turn.
 - **The room is the weapon.** Four heights, pits, water that carries shocks and freezes, oil, ice, brambles, molten metal, moving belts, powder kegs.
-- **Eight delvers**, each with three skills, four steps of learning with two choices each, and two pieces of gear.
-- **One expedition is three areas and a last fight:** 19 hand-made boards, 32 kinds of creature including four bosses, 31 events, some remembered later, and three endings. The route is different every time, and rooms and events you have not met come first. A first run takes roughly 60 to 90 minutes.
+- **Two dungeons with different floors.** In the mill it is water, fire and roots. In the Storm Abbey, thin ice breaks behind whoever steps off it and the wind pushes everyone one tile at the end of a round.
+- **You choose where everyone starts**, and the creatures pick their targets afterwards.
+- **Ten delvers**, each with three skills, four steps of learning with two choices each, and two pieces of gear.
+- **One expedition is two or three areas and a last fight:** 32 hand-made boards, 45 kinds of creature including seven bosses, 40 events, some remembered later, and six endings. In the abbey you can make a promise: something now, something else in a later fight. Every ending leaves a keepsake to take along next time. The route is different every time, and rooms and events you have not met come first. A first run takes roughly 60 to 90 minutes.
 - **Or a short one:** one area and then the last fight, in about half an hour. Delvers learn something after each of the first four fights, so a build still comes together.
 - **Nobody hides the floor.** Point at a tile behind a tall creature and the creature fades. Tiles you can choose shine through whoever stands in front of them, so they can be found by touch too.
 - Mouse, touch or keyboard. Undo moves until somebody acts. Saves in your browser at every step, in the middle of a fight or of its last blow too.

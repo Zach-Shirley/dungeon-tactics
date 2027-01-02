@@ -23,6 +23,10 @@ Health lost per fight, area by area:
 
 **Gentle's last fight** used to cost careless players 55% of their health and beat them 9.4% of the time. The wheel hit just as hard on Gentle as anywhere else, and nothing told the last fight to ease off. On Gentle the wheel now hits for 2 instead of 3, the last helper stays away and the Miller has a little less health. It now costs 37%, close to the furnace boss (40%), and is lost 1.1% of the time. An AI tester who played it on screen won in 7 rounds and said it felt like a finale.
 
+## The Storm Abbey, January 2027
+
+Small batches on the abbey and the mill are in [STATUS.md](STATUS.md), with tables in `results/10-*.txt`. The ice rooms first cost 1% to 2% of health, so on Standard and Deep they now get one more late creature. A careless player finishes 88% of short mill runs on Gentle and 13% on Standard, which is why a first expedition now starts on Gentle.
+
 ## Targets
 
 | Target | Result |
