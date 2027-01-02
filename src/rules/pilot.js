@@ -12,6 +12,8 @@ export function value(B, look = true) {
   const foes = living(F, 1); if (foes.length) gaps(F, foes); for (const p of living(F, 0)) { const d = foes.length ? Math.min(20, D[at(F, p.x, p.y)]) : 0; v -= Math.max(0, d - 2) * (B.round > 5 ? 0.8 : 0.4); }
   return v;
 }
+// How many delvers were given their walk back
+const regained = (M, A) => A.units.filter((u, i) => u.side === 0 && u.hp > 0 && !u.moved && M.units[i]?.moved).length;
 // skill: 3 plans whole turns; 2 looks at what enemies will do; 1 mostly ignores it; 0 also picks loosely.
 export function bestStep(B, skill = 2, rng = Math.random, wide = 1) {
   let best = null, bs = value(B, skill > 0) + 0.01; const noise = [7, 3.2, 0.2, 5][skill];
@@ -24,7 +26,7 @@ export function bestStep(B, skill = 2, rng = Math.random, wide = 1) {
       const m = M.units.find(q => q.id === u.id);
       if (!stay) { const v = value(M, skill > 0) + (rng() - 0.5) * noise - 0.3; if (v > bs) { bs = v; best = { id: u.id, move: i }; } }
       if (M.over || !canAct(m)) continue;
-      for (const s of m.skills) { if ((m.cd[s] || 0) > 0) continue; for (const t of targets(M, m, s)) for (const t2 of SKILLS[s].area === 'toss' ? tossSpots(M, m, s) : [-1]) { const A = clone(M); if (!doSkill(A, u.id, s, t, t2)) continue; const v = value(A, skill > 0) + (rng() - 0.5) * noise; if (v > bs) { bs = v; best = { id: u.id, move: stay ? -1 : i, skill: s, t, t2 }; } } }
+      for (const s of m.skills) { if ((m.cd[s] || 0) > 0) continue; for (const t of targets(M, m, s)) for (const t2 of SKILLS[s].area === 'toss' ? tossSpots(M, m, s) : [-1]) { const A = clone(M); if (!doSkill(A, u.id, s, t, t2)) continue; const v = value(A, skill > 0) + (SKILLS[s].fx.stride ? regained(M, A) * 1.5 : 0) + (rng() - 0.5) * noise; if (v > bs) { bs = v; best = { id: u.id, move: stay ? -1 : i, skill: s, t, t2 }; } } }
     }
   }
   return best;

@@ -34,10 +34,11 @@ const S = {
   heal: () => { knock(392, 390, 0.35, 0.12); knock(588, 586, 0.4, 0.09, 0.07); }, bell: () => { for (const [f, v, l] of [[523, 0.16, 0.9], [1100, 0.08, 0.6], [1640, 0.05, 0.4]]) knock(f, f * 0.998, l, v); },
   stone: () => { puff(240, 0.7, 0.35, 0.6, 'lowpass', 90); for (let i = 0; i < 4; i++) knock(130 + Math.random() * 90, 70, 0.06, 0.25, i * 0.05); },
   grind: () => { puff(160, 0.8, 0.7, 0.8, 'lowpass', 70); for (let i = 0; i < 5; i++) knock(90 + i * 8, 60, 0.1, 0.4, i * 0.09); },
+  gust: () => { puff(500, 0.8, 0.7, 0.4, 'bandpass', 1500); puff(1400, 1.5, 0.5, 0.14, 'bandpass', 600, 0.1); }, crack: () => { for (let i = 0; i < 4; i++) knock(1500 + Math.random() * 900, 500, 0.05, 0.16, i * 0.03); puff(2600, 1.2, 0.22, 0.3, 'bandpass', 700); },
   mill: () => { knock(62, 40, 0.8, 0.9); puff(180, 0.7, 0.8, 0.6, 'lowpass', 60); }, tap: () => knock(300, 210, 0.03, 0.13), round: () => knock(150, 90, 0.12, 0.35), coin: () => { knock(1900, 1880, 0.12, 0.08); knock(2500, 2480, 0.16, 0.06, 0.05); },
 };
 export function play(k, e = {}) { if (!ac || save.mute || save.sound <= 0 || !S[k]) return; const t = ac.currentTime; if (last[k] && t - last[k] < 0.04) return; last[k] = t; S[k](e); }
 const EL = { fire: 'fire', water: 'water', cold: 'cold', shock: 'shock' };
 export function react(e, skill) {
-  if (e.k === 'walk') play('step', { n: e.path.length - 1 }); else if (e.k === 'use') play(EL[skill.el] || (skill.fx.ready || skill.id === 'toll' ? 'bell' : skill.range[1] > 1 ? 'throw' : 'swing')); else if (e.k === 'blaze') play('fire'); else if (e.k === 'raise') play('stone'); else if (e.k === 'give' && e.c === 'frozen') play('cold'); else if (e.k === 'nip') play('swing'); else play(e.k, e);
+  if (e.k === 'walk') play('step', { n: e.path.length - 1 }); else if (e.k === 'use') play(EL[skill.el] || (skill.fx.ready || skill.id === 'toll' ? 'bell' : skill.range[1] > 1 ? 'throw' : 'swing')); else if (e.k === 'blaze') play('fire'); else if (e.k === 'ground') play(e.crack ? 'crack' : 'step', { n: 1 }); else if (e.k === 'raise') play('stone'); else if (e.k === 'give' && e.c === 'frozen') play('cold'); else if (e.k === 'nip') play('swing'); else play(e.k, e);
 }

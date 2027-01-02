@@ -105,6 +105,42 @@ export const SKILLS = Object.fromEntries([
   S('hymn', 'Hymn', 'Heal yourself and neighbouring allies for 2.', [0, 0], 'self', 'cross', { heal: 2 }, { cd: 2, side: 'ally' }),
   S('toll2', 'Great Toll', 'Ring for 3 at every neighbour and push them 2.', [0, 0], 'self', 'ring', { hit: 3, push: 2 }, { side: 'foe' }),
   S('mend2', 'Quick Mend', 'Heal an ally for 4 and clear their conditions.', [0, 4], 'ally', 'one', { heal: 4, cleanse: 1 }, { cd: 1, arc: true }),
+  // Bridgewright
+  S('mallet', 'Mallet', 'Hit for 2 and push 1.', [1, 1], 'enemy', 'one', { hit: 2, push: 1 }),
+  S('planks', 'Lay Planks', 'Lay boards over 3 tiles in a line: gaps, water, thin ice, fire. Your party walks on boards for free.', [1, 1], 'dir', 'line:3', { plank: 1 }, { cd: 1 }),
+  S('screen', 'Screen', 'Put up a wooden screen. It stops charges, shots in a line and wind.', [1, 3], 'empty', 'one', { spawn: 'screen' }, { cd: 2, arc: true }),
+  S('kick_planks', 'Kick Away', 'A patch of joined boards falls away. Foes on it take 2, and drop if there is a gap below.', [1, 5], 'tile', 'patch', { hit: 2, unplank: 1 }, { cd: 1, arc: true, side: 'foe', only: 'plank' }),
+  S('nail', 'Nail Down', 'Hit for 2 and root.', [1, 2], 'enemy', 'one', { hit: 2, give: ['rooted', 1] }, { cd: 1 }),
+  S('planks2', 'Long Planks', 'Lay boards over 5 tiles in a line. Your party walks on boards for free.', [1, 1], 'dir', 'line:5', { plank: 1 }, { cd: 1 }),
+  S('screen2', 'Quick Screen', 'Put up a wooden screen. It stops charges, shots in a line and wind.', [1, 4], 'empty', 'one', { spawn: 'screen' }, { arc: true, cd: 1 }),
+  // Drummer
+  S('rap', 'Rap', 'Hit for 2.', [1, 2], 'enemy', 'one', { hit: 2 }),
+  S('march', 'Quick March', 'Every other delver within 2 can move again this turn.', [0, 0], 'self', 'near:2', { stride: 1 }, { cd: 2, side: 'ally' }),
+  S('sidestep', 'Side Step', 'The whole party steps 1 tile the way you point. Nobody steps into a gap.', [1, 1], 'dir', 'party', { shift: 1 }, { cd: 1, side: 'ally' }),
+  S('call_in', 'Call In', 'A delver up to 6 away jumps to your side.', [2, 6], 'ally', 'one', { call: 1 }, { cd: 2, arc: true }),
+  S('beat', 'On the Beat', 'You and neighbouring delvers do 1 more with your next hit.', [0, 0], 'self', 'cross', { drive: 1 }, { cd: 1, side: 'ally' }),
+  S('march2', 'Forced March', 'Every other delver within 4 can move again this turn.', [0, 0], 'self', 'near:4', { stride: 1 }, { cd: 2, side: 'ally' }),
+  S('sidestep2', 'Long Step', 'The whole party steps up to 2 tiles the way you point. Nobody steps into a gap.', [1, 1], 'dir', 'party', { shift: 2 }, { cd: 1, side: 'ally' }),
+  // The abbey's creatures
+  S('kick', 'Kick', 'Hits a neighbour for 1 and pushes 2.', [1, 1], 'enemy', 'one', { hit: 1, push: 2 }),
+  S('ice_pick', 'Ice Pick', 'Lobs a pick at a cross: 2 damage, and the floor there turns to thin ice.', [2, 4], 'tile', 'cross', { hit: 2, ground: 'thin' }, { arc: true }),
+  S('long_hook', 'Long Hook', 'Catches the first thing in a line of 5: 1 damage and pulls 4.', [1, 5], 'dir', 'bolt', { hit: 1, pull: 4 }),
+  S('shovel', 'Snow Shovel', 'Hits the tile in front and both sides for 3 and pushes 2.', [1, 1], 'dir', 'sweep', { hit: 3, push: 2 }),
+  S('war_fan', 'War Fan', 'Blows a line of 4: 1 damage and pushes 2.', [1, 1], 'dir', 'line:4', { hit: 1, push: 2 }),
+  S('trade', 'Change Places', 'Swaps places with a delver in sight for 1.', [1, 4], 'enemy', 'one', { hit: 1, swap: 1 }),
+  S('candle', 'Thrown Candle', 'Lobs fire at a cross for 2. Thin ice melts away.', [2, 4], 'tile', 'cross', { hit: 2, ground: 'fire' }, { arc: true, el: 'fire' }),
+  S('swoop', 'Swoop', 'Hits a neighbour for 2 and pushes 1.', [1, 1], 'enemy', 'one', { hit: 2, push: 1 }),
+  S('lean', 'Lean On', 'Hits a neighbour for 3 and pushes 1.', [1, 1], 'enemy', 'one', { hit: 3, push: 1 }),
+  S('jangle', 'Jangle', 'Hits everything around it for 1 and pushes 1.', [0, 0], 'self', 'ring', { hit: 1, push: 1 }),
+  S('tusks', 'Tusks', 'Hits the tile in front and both sides for 3 and pushes 3.', [1, 1], 'dir', 'sweep', { hit: 3, push: 3 }),
+  S('stamp', 'Stamp', 'Cracks a wide patch: 2 damage, and the floor there turns to thin ice.', [1, 4], 'tile', 'burst', { hit: 2, ground: 'thin' }, { arc: true, cd: 1 }),
+  S('call_hares', 'Trumpet', 'Calls a snow hare. Stand on its tile to stop it.', [1, 3], 'empty', 'one', { spawn: 'snow_hare' }, { arc: true, cd: 2 }),
+  S('turn_wind', 'Turn the Wind', 'Hits a line of 5 for 2. Next round the wind blows that way.', [1, 1], 'dir', 'line:5', { hit: 2, wind: 1 }),
+  S('iron_crow', 'Iron Crow', 'Hits everything around it for 3 and pushes 2.', [0, 0], 'self', 'ring', { hit: 3, push: 2 }),
+  S('feathers', 'Iron Feathers', 'Drops feathers on a cross for 2.', [2, 5], 'tile', 'cross', { hit: 2 }, { arc: true }),
+  S('full_organ', 'Full Organ', 'A line of 6: 2 damage and pushes 3. Next round the wind blows that way.', [1, 1], 'dir', 'line:6', { hit: 2, push: 3, wind: 1 }),
+  S('low_pipe', 'Low Pipe', 'Shakes a cross for 3.', [1, 5], 'tile', 'cross', { hit: 3 }, { arc: true }),
+  S('call_chime', 'High Note', 'Wakes a chime. Stand on its tile to stop it.', [1, 3], 'empty', 'one', { spawn: 'chime' }, { arc: true, cd: 1 }),
   // From gear, once per fight
   S('g_bomb', 'Black Bomb', 'Once per fight: hit a wide patch for 3.', [2, 4], 'tile', 'burst', { hit: 3 }, { cd: 99, arc: true }),
   S('g_frost', 'Frost Jar', 'Once per fight: flood and freeze a cross. Hit for 1.', [1, 4], 'tile', 'cross', { hit: 1, ground: 'water' }, { cd: 99, arc: true, el: 'cold' }),
@@ -123,7 +159,9 @@ export const CLASSES = Object.fromEntries([
   C('sparksmith', 'Sparksmith', 8, 3, 1, '#c9b4ff', ['jolt', 'coil', 'overload'], 'One shock, many targets.'),
   C('groundbreaker', 'Groundbreaker', 11, 3, 2, '#b98a63', ['maul', 'raise', 'sinkhole'], 'Rearranges the room.'),
   C('knifedancer', 'Knifedancer', 8, 4, 2, '#e05a78', ['slash', 'vault', 'mark'], 'Strikes from above.'),
-  C('bellringer', 'Bellringer', 10, 3, 1, '#a6cf6b', ['toll', 'mend', 'second_wind'], 'Keeps the party moving.'),
+  C('bellringer', 'Bellringer', 10, 3, 1, '#a6cf6b', ['toll', 'mend', 'second_wind'], 'Gives one delver a second go.'),
+  C('bridgewright', 'Bridgewright', 10, 3, 1, '#d98f5a', ['mallet', 'planks', 'screen'], 'Builds the floor everyone else runs on.'),
+  C('drummer', 'Drummer', 9, 4, 1, '#d8556a', ['rap', 'march', 'sidestep'], 'Moves the whole party at once.'),
 ]);
 
 const F = (id, name, hp, move, climb, color, skill, mind, o = {}) => [id, { id, name, hp, move, climb, color, skills: o.all || [skill], mind, foe: true, ...o }];
@@ -156,21 +194,36 @@ export const FOES = Object.fromEntries([
   F('snarer', 'Snarer', 6, 2, 1, '#74905a', 'snare', 'far'),
   F('gearling', 'Gearling', 5, 3, 1, '#b08a4e', 'lash', 'rush', { guard: 1 }),
   F('wheel_guard', 'Wheel Guard', 9, 2, 1, '#8f7440', 'ladle', 'rush', { guard: 2, heavy: true }),
+  // The Storm Abbey. sly: looks at where a push, a pull or the wind would leave you
+  F('snow_hare', 'Snow Hare', 3, 5, 2, '#dfe8f2', 'kick', 'rush', { sly: true, note: 'Looks for somebody it can kick into a gap.' }),
+  F('pick_brother', 'Pick Brother', 5, 2, 1, '#8fa7c4', 'ice_pick', 'far', { sly: true }),
+  F('ice_fisher', 'Ice Fisher', 6, 2, 1, '#5f8f9f', 'long_hook', 'line', { sly: true, note: 'Likes a gap between itself and you.' }),
+  F('snow_brute', 'Snow Brute', 8, 2, 1, '#b9cbe0', 'shovel', 'rush', { heavy: true, sly: true }),
+  F('fan_sister', 'Fan Sister', 5, 3, 1, '#c26b8f', 'war_fan', 'line', { sly: true, note: 'Stands where her fan and the wind will carry you off.' }),
+  F('rope_brother', 'Rope Brother', 5, 3, 2, '#b99a5c', 'trade', 'line', { sly: true, note: 'Stands somewhere bad, then gives you the spot.' }),
+  F('stone_saint', 'Stone Saint', 8, 2, 1, '#a5a39a', 'lean', 'rush', { heavy: true, guard: 1, sly: true }),
+  F('snow_owl', 'Snow Owl', 4, 5, 3, '#e6e1d2', 'swoop', 'rush', { fly: true, sly: true, note: 'Flies over ledges and gaps. The wind moves it like anyone else.' }),
+  F('candle_keeper', 'Candle Keeper', 5, 2, 1, '#e0a04a', 'candle', 'far', { fireproof: true, sly: true }),
+  F('chime', 'Chime', 2, 4, 1, '#d9c070', 'jangle', 'rush', { sly: true }),
   // Bosses act twice a round
   F('sluicemaster', 'The Sluicemaster', 26, 3, 1, '#3f7390', 'floodgate', 'line', { boss: true, heavy: true, twin: true, swim: true, all: ['floodgate', 'anchor_drop', 'call_rats'], note: 'Acts twice. Takes 5 from a pit, then climbs out.' }),
   F('furnace_mother', 'The Furnace Mother', 30, 2, 1, '#b5432c', 'fire_rain', 'far', { boss: true, heavy: true, twin: true, fireproof: true, all: ['fire_rain', 'tongs', 'stoke'], note: 'Acts twice. Her clinkers burst for 2, on her as well.' }),
   F('old_root', 'The Old Root', 34, 2, 3, '#6d7a3c', 'fling', 'rush', { boss: true, heavy: true, twin: true, all: ['fling', 'burrow', 'raise_husk'], note: 'Acts twice. Fire hurts it like anything else.' }),
   F('miller', 'The Miller', 46, 3, 2, '#c9b8a0', 'millstone', 'line', { boss: true, heavy: true, twin: true, guard: 1, all: ['millstone', 'grindstone', 'call_guard'], note: 'Acts twice. The wheel behind him crushes a line every round.' }),
+  F('old_tusk', 'Old Tusk', 26, 3, 1, '#9a7f6a', 'tusks', 'rush', { boss: true, heavy: true, twin: true, sly: true, all: ['tusks', 'stamp', 'call_hares'], note: 'Acts twice. Cracks the floor it fights on. Takes 5 from a gap, then climbs out.' }),
+  F('weathercock', 'The Weathercock', 30, 4, 3, '#b0763c', 'turn_wind', 'line', { boss: true, heavy: true, twin: true, sly: true, all: ['turn_wind', 'iron_crow', 'feathers'], note: 'Acts twice. The wind goes where it points.' }),
+  F('organist', 'The Organist', 42, 2, 2, '#8f7fb8', 'full_organ', 'line', { boss: true, heavy: true, twin: true, guard: 1, sly: true, all: ['full_organ', 'low_pipe', 'call_chime'], note: 'Acts twice. Here the wind never rests.' }),
 ]);
 export const PROPS = {
   crate: { id: 'crate', name: 'Crate', hp: 2, prop: true, color: '#a0703f' },
   keg: { id: 'keg', name: 'Powder Keg', hp: 1, prop: true, color: '#c04a35', bursts: 3 },
   coil: { id: 'coil', name: 'Coil', hp: 2, prop: true, color: '#c9b4ff' },
   ice_block: { id: 'ice_block', name: 'Ice Block', hp: 3, prop: true, color: '#bfe4f3' },
+  screen: { id: 'screen', name: 'Screen', hp: 3, prop: true, color: '#c08a58' },
 };
 export const KIND = { ...CLASSES, ...FOES, ...PROPS };
-export const GROUND = { floor: 0, wall: 1, pit: 2, water: 3, oil: 4, ice: 5, bramble: 6, lava: 7, east: 8, south: 9, west: 10, north: 11 };
-export const GROUND_NAME = ['Stone', 'Wall', 'Pit', 'Water', 'Oil', 'Ice', 'Brambles', 'Molten metal', 'Belt', 'Belt', 'Belt', 'Belt'];
+export const GROUND = { floor: 0, wall: 1, pit: 2, water: 3, oil: 4, ice: 5, bramble: 6, lava: 7, east: 8, south: 9, west: 10, north: 11, thin: 12, plank: 13 };
+export const GROUND_NAME = ['Stone', 'Wall', 'Pit', 'Water', 'Oil', 'Ice', 'Brambles', 'Molten metal', 'Belt', 'Belt', 'Belt', 'Belt', 'Thin ice', 'Boards'];
 export const CONDITION = { burning: 'Burning: 1 damage each round.', wet: 'Wet: cold freezes solid, and shock spreads.', frozen: 'Frozen: cannot act. The next hit breaks it free for 1 extra.', marked: 'Marked: the next hit deals 2 more.', stunned: 'Stunned: loses its action.', rooted: 'Rooted: cannot walk, but can be pushed or pulled.', driven: 'Driven: its next attack does 1 more.' };
 
 // ---------------------------------------------------------------- what a delver can learn
@@ -185,6 +238,8 @@ export const TREE = {
   groundbreaker: [[N('Boulder Back', '4 more health.', m({ hp: 4 })), N('Quick Feet', 'Move 1 further.', m({ move: 1 }))], [N('Upheaval', 'New skill: lift a cross of ground and hit.', sk('upheaval')), N('Fault Line', 'New skill: hit and drop a line.', sk('quake'))], [N('Great Maul', 'Maul hits for 4.', up('maul', 'maul2')), N('Quick Raise', 'Raise Ground works every turn and hurts foes.', up('raise', 'raise2'))], [N('Rockskin', 'Block 1 damage every round.', m({ guard: 1 })), N('High Ground', '1 more damage downhill. No fall damage.', m({ high: 1, nofall: true }))]],
   knifedancer: [[N('Light Steps', 'Move 1 further.', m({ move: 1 })), N('Padded Vest', '3 more health.', m({ hp: 3 }))], [N('Knife Fan', 'New skill: hit a cone.', sk('knife_fan')), N('Feint', 'New skill: swap places and mark.', sk('feint'))], [N('Deep Mark', 'Mark hits for 2 and reaches 5.', up('mark', 'mark2')), N('High Vault', 'Vault reaches 4 and hits for 2.', up('vault', 'vault2'))], [N('Encore', 'Taking down a foe lets you move again.', m({ dash: true })), N('Untouched', '1 more damage while at full health.', m({ full: 1 }))]],
   bellringer: [[N('Warm Hands', 'Mending heals 2 more.', m({ heal: 2 })), N('Thick Robe', '3 more health.', m({ hp: 3 }))], [N('Knell', 'New skill: stun a foe.', sk('knell')), N('Hymn', 'New skill: heal everyone beside you.', sk('hymn'))], [N('Great Toll', 'Toll hits for 3 and pushes 2.', up('toll', 'toll2')), N('Quick Mend', 'Mend reaches 4 and rests 1.', up('mend', 'mend2'))], [N('Carrying Sound', 'Ranged skills reach 1 further.', m({ reach: 1 })), N('Steady', 'Block 1 damage every round.', m({ guard: 1 }))]],
+  bridgewright: [[N('Work Gloves', '4 more health.', m({ hp: 4 })), N('Long Legs', 'Move 1 further.', m({ move: 1 }))], [N('Kick Away', 'New skill: drop a patch of boards, and whoever is on it.', sk('kick_planks')), N('Nail Down', 'New skill: hit and root.', sk('nail'))], [N('Long Planks', 'Lay Planks covers 5 tiles.', up('planks', 'planks2')), N('Quick Screen', 'Screen reaches 4 and rests 1.', up('screen', 'screen2'))], [N('Heavy Mallet', 'All hits do 1 more.', m({ pow: 1 })), N('Hard Hat', 'Block 1 damage every round.', m({ guard: 1 }))]],
+  drummer: [[N('Warm Coat', '3 more health.', m({ hp: 3 })), N('Long Sticks', 'Ranged skills reach 1 further.', m({ reach: 1 }))], [N('Call In', 'New skill: bring a delver to your side.', sk('call_in')), N('On the Beat', 'New skill: your party hits 1 harder.', sk('beat'))], [N('Forced March', 'Quick March reaches 4.', up('march', 'march2')), N('Long Step', 'Side Step goes 2 tiles.', up('sidestep', 'sidestep2'))], [N('Encore', 'Taking down a foe lets you move again.', m({ dash: true })), N('Loud', 'All hits do 1 more.', m({ pow: 1 }))]],
 };
 // Two pieces of gear each. price in scrap.
 const G = (id, name, text, price, o) => [id, { id, name, text, price, ...o }];
