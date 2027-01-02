@@ -13,7 +13,7 @@ export const levelAt = t => (t.short ? [1, 2, 3, 4] : t.dungeon === 'abbey' ? [1
 const grown = t => (t.short ? (isLast(t) ? 1 : 0) : t.area > 3 ? t.area - 3 : t.area);   // how far down it counts as, for how tough creatures are
 export const DEPTHS = [
   { id: 0, name: 'Gentle', text: 'Creatures are weaker, fewer and never grow stronger. Camps mend everything.', foeHp: -1, foePow: -1, bossHp: -0.25, camp: 1, flat: true, last: { fewer: 1, grind: 2, hp: -0.1 } },
-  { id: 1, name: 'Standard', text: 'The mill as it is.', foeHp: 0, foePow: 0, bossHp: 0, camp: 0.5 },
+  { id: 1, name: 'Standard', text: 'As it was meant to be.', foeHp: 0, foePow: 0, bossHp: 0, camp: 0.5 },
   { id: 2, name: 'Deep', text: 'Creatures have 1 more health and hit 1 harder, bosses have a third more. Camps mend less.', foeHp: 1, foePow: 1, bossHp: 0.35, camp: 0.4 },
 ];
 function roll(t, n) { t.rs = (t.rs + 0x6d2b79f5) | 0; let x = Math.imul(t.rs ^ (t.rs >>> 15), 1 | t.rs); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return Math.floor(((x ^ (x >>> 14)) >>> 0) / 4294967296 * n); }
@@ -59,7 +59,7 @@ const LATE = [['cellar_rat', 'spitter', 'ramhog', 'cable_eel'], ['clinker', 'bel
 const HARD = [['drudge', 'spitter', 'ramhog', 'siltback'], ['furnace_hulk', 'riveter', 'slag_crawler', 'bellows'], ['root_ox', 'thornback', 'grain_crow', 'snarer'], 0, ['snow_brute', 'pick_brother', 'snow_owl', 'ice_fisher'], ['stone_saint', 'fan_sister', 'candle_keeper', 'rope_brother']];
 export function fightSetup(t) {
   const n = room(t), L = LAYOUTS[n.fight[0]], D = DEPTHS[t.depth], foes = L.sets[n.fight[1]].slice(), s = (t.seed ^ (t.area * 977 + t.row * 131 + t.here * 17)) >>> 0;
-  if (n.kind !== 'boss' && t.wins > 0) for (let i = 0; i < (D.flat ? 1 : GROW.late[grown(t)] - (n.kind === 'hard' && grown(t) > 0 ? 1 : 0)); i++) { const c = (s >> (5 + i * 2)) % 4, k = [0, 1, 2, 3].map(q => LATE[t.area][(c + q) % 4]).find(k => foes.filter(f => (typeof f === 'string' ? f : f[0]) === k).length < 2); foes.push([k || LATE[t.area][c], [3, 2, 4][i]]); }  /* never a third of the same kind */ if (n.kind === 'hard') foes.push([HARD[t.area][s % 4], 2], [HARD[t.area][(s >> 3) % 4], 3]); if (n.ambush) foes.push([HARD[t.area][s % 4], 2]);
+  if (n.kind !== 'boss' && t.wins > 0) for (let i = 0; i < (D.flat ? 1 : GROW.late[grown(t)] - (n.kind === 'hard' && grown(t) > 0 ? 1 : 0) + (t.area === 4 ? 1 : 0)); i++) { const c = (s >> (5 + i * 2)) % 4, k = [0, 1, 2, 3].map(q => LATE[t.area][(c + q) % 4]).find(k => foes.filter(f => (typeof f === 'string' ? f : f[0]) === k).length < 2); foes.push([k || LATE[t.area][c], [3, 2, 4][i]]); }  /* never a third of the same kind */ if (n.kind === 'hard') foes.push([HARD[t.area][s % 4], 2], [HARD[t.area][(s >> 3) % 4], 3]); if (n.ambush) foes.push([HARD[t.area][s % 4], 2]);
   if (!t.wins) foes.length = 4;   // the first room is a gentle one
   if (vowed(t, 'teacher') && n.kind !== 'boss') foes.push([LATE[t.area][(s >> 9) % 4], 3]);
   if (t.flags.quiet) foes.pop(); const last = isLast(t); if (last && vowed(t, 'silver')) foes.splice(3, 0, ['snow_hare', 2]); if (last && (t.flags.millhands || t.flags.choir)) foes.pop(); if (kept(t, 'stop')) foes.forEach((f, i) => { if (typeof f !== 'string') foes[i] = [f[0], f[1] + 1]; });
